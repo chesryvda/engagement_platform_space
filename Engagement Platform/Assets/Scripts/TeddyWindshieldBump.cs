@@ -5,10 +5,10 @@ using UnityEngine;
 /// <summary>
 /// Lets a teddy bear from the space debris float straight at the player during the debris slowdown zone,
 /// bump against the cockpit windscreen and bounce away tumbling.
-/// - At the start of the ride the bear is moved to a spot straight ahead on the route (inside the zone where
-///   the ship glides slowly), at the height of the player's eyes. It hangs there, bobbing gently.
-/// - Once the slowdown stop is running and the ship is close, the bear drifts towards the ship and lines up
-///   with the windscreen in front of the player's face.
+/// - At the start of the ride the bear is moved to a fixed spot among the debris (inside the zone where the ship
+///   glides slowly), exactly where the windscreen in front of the player's face will pass. It hangs there,
+///   bobbing gently, so it is already in place when you arrive.
+/// - Once the slowdown stop is running and the ship is close, the bear drifts the last bit towards the windscreen.
 /// - On contact it bounces off the glass (upwards and to the side) and keeps floating away, spinning.
 /// Only the bear is moved. It reads RouteMover and FocusStops (the private "activeStop" field, through
 /// reflection, like the other scripts do) and never changes them. Runs in LateUpdate, so it overrides the
@@ -80,9 +80,11 @@ public class TeddyWindshieldBump : MonoBehaviour
     private Vector3 velocity;          // world velocity of the bear
     private Vector3 spinAxis;
     private float spinSpeed;
-    private Vector3 waitPoint;
+    private Vector3 waitPoint, waitRoutePos;
+    private bool waitPlaced;
+    private Vector3 eyeLocal, sightLocal;  // line of sight to the bear while it comes in (ship's own space)
+    private float sightDistance;
     private Vector3 lastShipPos;
-    private Vector3 lockedLocal;   // where the bear is, in the ship's own frame
     private float approachSpeed;
     private Vector3 shipVelocity;
     private float bobTime;
@@ -104,7 +106,8 @@ public class TeddyWindshieldBump : MonoBehaviour
         float length = route.CalculateLength();
         route.Evaluate(Mathf.Clamp01(waitDistanceOnRoute / length), out float3 pos, out float3 tangent, out float3 up);
         Quaternion frame = Quaternion.LookRotation((Vector3)tangent, (Vector3)up);
-        waitPoint = (Vector3)pos + frame * new Vector3(lane.x, lane.y, 0f);
+        waitRoutePos = (Vector3)pos;
+        waitPoint = waitRoutePos + frame * new Vector3(lane.x, lane.y, 0f); // refined on the first frame (ship heading)
         center = waitPoint;
 
         var random = new System.Random(11);
@@ -137,26 +140,43 @@ public class TeddyWindshieldBump : MonoBehaviour
         {
             case Phase.Waiting:
                 bobTime += dt;
-                // The bear always hangs straight ahead of the ship, in front of the player's face, at the distance
-                // that is still left to its waiting spot on the route. So it is already in place from far away and
-                // never slides left or right (the ship's fixed heading vs. the bending route doesn't show).
-                float bob = Mathf.Sin(bobTime * 0.8f) * bobHeight;
-                float ahead = waitDistanceOnRoute - (routeMover != null ? routeMover.Distance : 0f);
-                lockedLocal = new Vector3(lane.x, lane.y + bob, Mathf.Max(ahead, glassPoint.z + teddyRadius + 0.5f));
-                center = ship.TransformPoint(lockedLocal);
-                velocity = shipVelocity;
-                bool close = lockedLocal.z <= approachStartDistance;
-                if (close && (InStop() || lockedLocal.z <= approachStartDistance * 0.5f))
+                // The bear hangs still among the debris (fixed in the world, only bobbing gently), at the spot the
+                // ship's windscreen will pass through. So it is already in place before you arrive and doesn't
+                // slide past the debris around it.
+                if (!waitPlaced)
                 {
+                    // On the line the ship flies along, through the spot just in front of the player's face. A still
+                    // object on your own flight line stays on one spot in your view, so the bear never drifts sideways
+                    // (the ship keeps a fixed heading, so that spot is the route point + that heading).
+                    waitPlaced = true;
+                    waitPoint = waitRoutePos + ship.rotation * new Vector3(lane.x, lane.y, glassPoint.z + teddyRadius);
+                }
+                center = waitPoint + ship.up * (Mathf.Sin(bobTime * 0.8f) * bobHeight);
+                velocity = Vector3.zero;
+                float ahead = ship.InverseTransformPoint(center).z;
+                if (ahead <= approachStartDistance && (InStop() || ahead <= approachStartDistance * 0.5f))
+                {
+                    // From here on it comes straight down the player's line of sight (in the ship's own space).
+                    Camera cam = Camera.main;
+                    eyeLocal = cam != null ? ship.InverseTransformPoint(cam.transform.position) : new Vector3(lane.x, 2.2f, 0f);
+                    Vector3 toBear = ship.InverseTransformPoint(center) - eyeLocal;
+                    sightDistance = toBear.magnitude;
+                    sightLocal = toBear / Mathf.Max(0.001f, sightDistance);
                     phase = Phase.Approaching;
                     spinSpeed = 15f;
                 }
                 break;
 
             case Phase.Approaching:
-                // Straight at the player's face: in the ship's frame it only comes closer, nothing sideways.
+                // Comes straight at the player's eyes along the line of sight it had when it started coming in, at
+                // the ship's own forward speed plus its drift. So in your view it only grows, never moves sideways.
                 approachSpeed = Mathf.MoveTowards(approachSpeed, driftSpeed, 2f * dt);
-                MoveLocked(dt, approachSpeed);
+                Vector3 sightWorld = ship.TransformDirection(sightLocal);
+                float closing = Mathf.Max(0f, -Vector3.Dot(shipVelocity, -sightWorld)) + approachSpeed;
+                Vector3 before = center;
+                sightDistance -= closing * dt;
+                center = ship.TransformPoint(eyeLocal + sightLocal * sightDistance);
+                velocity = (center - before) / dt;
 
                 // Contact with the windscreen: the bear's belly reaches the glass.
                 float gap = Vector3.Dot(center - ship.TransformPoint(glassPoint), n);
@@ -213,18 +233,6 @@ public class TeddyWindshieldBump : MonoBehaviour
         if (spinAxis.sqrMagnitude < 0.01f) spinAxis = ship.right;
         spinSpeed = bumpSpin;
         phase = Phase.Bounced;
-    }
-
-    // Move the bear in the ship's own frame: straight at the player's face along the ship's forward axis,
-    // at the speed the ship moves forward plus its own drift (the last bit of bobbing eases out).
-    private void MoveLocked(float dt, float drift)
-    {
-        float forwardSpeed = Mathf.Max(0f, Vector3.Dot(shipVelocity, ship.forward));
-        lockedLocal.x = lane.x;
-        lockedLocal.y = Mathf.MoveTowards(lockedLocal.y, lane.y, 0.3f * dt);
-        lockedLocal.z -= (forwardSpeed + drift) * dt;
-        center = ship.TransformPoint(lockedLocal);
-        velocity = shipVelocity - ship.forward * (forwardSpeed + drift); // used for the bounce
     }
 
     private bool InStop()
