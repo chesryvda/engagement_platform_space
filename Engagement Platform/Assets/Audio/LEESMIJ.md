@@ -133,6 +133,8 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 | `A_S5HullGroan02.wav` | 4.2s | mono |  | Romp kreunt onder de spanning. |
 | `A_S5RadarPingFastLoop.wav` | 2.0s | stereo | ja | Snelle radarpings = gevaar. Loop (pitch iets omhoog voor nog meer spanning). |
 | `A_S5RockScrape.wav` | 2.6s | mono |  | Klein steentje schraapt langs het schip ('crunch'). |
+| `A_S5AsteroidCollision.wav` | 2.7s | mono |  | Twee asteroïden botsen. Speelt in de game: 3D op het botspunt (AsteroidCollision). **Extern (Pixabay)**, zie *Externe geluiden*. |
+| `A_S5GlassCrack.wav` | 0.9s | mono |  | Doffe, vrij lage 'boenk' van een steen tegen de cockpitruit met een klein kraakje (de ruit breekt niet). Speelt in de game: 3D op de plek van de barst (AsteroidCollision). Gemaakt uit twee CC0-opnames plus een klein kraakje, zie *Externe geluiden*. |
 | `A_S5MusicClimaxLoop.wav` | 16.0s | stereo | ja | Opbouwende, spannende muziek met tromgeroffel (toms) en strijkersachtige synths. Loop (16s). |
 
 ### Scene6_MoonArrival
@@ -161,7 +163,11 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 |---|---|---|---|---|
 | `Scene3_SpaceDebris/A_S3TeddyWindowThump.wav` | `window_thump.wav` (Freesound #46136) | BristolStories | Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0) | https://freesound.org/people/bristolstories/sounds/46136/ |
 | `Scene3_SpaceDebris/A_S3TeddyWindowThump_Loud.wav` | bewerkte versie van `window_thump.wav` (luider: compressie en zachte saturatie, ca. +9 dB gemiddeld) | BristolStories (bewerkt) | CC BY-NC 4.0 | idem |
+| `Scene5_Asteroids/A_S5AsteroidCollision.wav` | eerste inslag (0:00–0:03) uit `asteroids-hitting-ship` (Pixabay #63554, geüpload door freesound_community), mono, uitgefade | freesound_community (bewerkt) | Pixabay Content License (controleer op de Pixabay-pagina) | https://pixabay.com/ (zoek "asteroids hitting ship") |
+| `Scene5_Asteroids/A_S5GlassCrack.wav` | mix van `bfh1_hit_02.ogg` (lage bons) en `bfh1_glass_hit_01.ogg` (zacht, glas) uit het pakket "75 CC0 breaking / falling / hit sfx", plus een klein zelfgemaakt kraakje, zachte laagdoorlaat | rubberduck (bewerkt) | CC0 (publiek domein) | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 
-- **Naamsvermelding verplicht**, bv. in de credits: "window_thump.wav by BristolStories – https://freesound.org/s/46136/ – License: Attribution NonCommercial 4.0".
+- `A_S5GlassCrack.wav` (CC0, rubberduck) mag je vrij gebruiken, ook commercieel; naamsvermelding is niet nodig.
+- `A_S5AsteroidCollision.wav` komt van Pixabay (freesound_community). De Pixabay-licentie laat gebruik in projecten toe zonder naamsvermelding; controleer de voorwaarden op de pagina van het geluid.
+- **Naamsvermelding verplicht** voor de teddybeer-bons, bv. in de credits: "window_thump.wav by BristolStories – https://freesound.org/s/46136/ – License: Attribution NonCommercial 4.0".
 - **Geen commercieel gebruik.** Ga na of de installatie bij Technopolis als commercieel geldt (bv. betalende toegang). Zo ja: vervang dit geluid door een CC0-geluid of vraag de maker om toestemming.
 - `A_S3TeddyWindowThump.wav` is ongewijzigd overgenomen. In de game wordt `A_S3TeddyWindowThump_Loud.wav` gebruikt: dezelfde opname, luider gemaakt zodat hij boven het alarm en de muziek uitkomt. Bij bewerkingen vraagt CC BY-NC om te vermelden dat het origineel is aangepast. Unity zet beide bij import om naar mono voor 3D-geluid.
