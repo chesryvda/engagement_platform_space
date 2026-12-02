@@ -7,9 +7,10 @@ using UnityEngine.InputSystem;
 // BikeDebugPanel — in-game instellingen voor de usertest (werkt in de editor EN in de build.exe).
 // Je hoeft het NIET in de scene te zetten: het maakt zichzelf aan (samen met FpsCounter).
 // Getekend met OnGUI: in VR verschijnt het enkel op het desktopvenster, niet in de headset.
-//   F1        paneel open/dicht
-//   F5        rit herstarten (scene herladen), instellingen blijven bewaard
-//   Esc 2x    game afsluiten
+//   1 (of F1)   paneel open/dicht
+//   3 (of F5)   rit herstarten (scene herladen), instellingen blijven bewaard
+//   Esc         game afsluiten
+// Cijfers werken zowel boven de letters als op het numpad.
 // Hier stel je in: fiets of SPATIE, COM-poort, baudrate, dataformaat, pulsen per trap,
 // en de kalibratie traag trappen = minimumsnelheid / hard trappen = maximumsnelheid.
 public class BikeDebugPanel : MonoBehaviour
@@ -37,19 +38,17 @@ public class BikeDebugPanel : MonoBehaviour
     private bool measuring;
     private int measureStartPulses;
 
-    // Afsluiten
-    private float escPressedAt = -10f;
 
     private static readonly string[] ModeLabels = { "Regel = 1 puls", "Getal = teller", "Getal = RPM" };
     private const string T = "tune.";
 
     // Maakt zichzelf aan bij het starten van de game: niets in de scene nodig.
-    // Het object overleeft een herstart (F5), en zoekt daarna de nieuwe BikeInput/Cadence/ShipSpeed op.
+    // Het object overleeft een herstart (3), en zoekt daarna de nieuwe BikeInput/Cadence/ShipSpeed op.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void CreateAutomatically()
     {
         if (FindFirstObjectByType<BikeDebugPanel>() != null) return;
-        var go = new GameObject("DebugTools (F1 / F2)");
+        var go = new GameObject("DebugTools (1 / 2)");
         go.AddComponent<BikeDebugPanel>();
         if (FindFirstObjectByType<FpsCounter>() == null) go.AddComponent<FpsCounter>();
         DontDestroyOnLoad(go);
@@ -75,20 +74,17 @@ public class BikeDebugPanel : MonoBehaviour
     {
         FindReferences();
 
-        if (Pressed(KeyId.F1))
+        if (Pressed(KeyId.Panel))
         {
             visible = !visible;
             if (visible) RefreshPorts();
         }
 
-        if (Pressed(KeyId.F5))
+        if (Pressed(KeyId.Restart))
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 
-        if (Pressed(KeyId.Escape))
-        {
-            if (Time.unscaledTime - escPressedAt < 2f) Quit();
-            else escPressedAt = Time.unscaledTime;
-        }
+        if (Pressed(KeyId.Quit))
+            Quit();
 
         sampleTimer += Time.unscaledDeltaTime;
         if (sampleTimer >= 0.5f && bikeInput != null)
@@ -108,16 +104,13 @@ public class BikeDebugPanel : MonoBehaviour
         float scale = Mathf.Max(0.75f, Screen.height / 1080f);
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
 
-        if (Time.unscaledTime - escPressedAt < 2f)
-            GUI.Box(new Rect(Screen.width / scale / 2f - 160f, 20f, 320f, 30f), "Nogmaals Esc om af te sluiten");
-
         if (!visible || bikeInput == null) return;
 
         float height = Screen.height / scale - 40f;
         GUILayout.BeginArea(new Rect(20f, 20f, 480f, height), GUI.skin.box);
         scroll = GUILayout.BeginScrollView(scroll);
 
-        GUILayout.Label("<b>Fiets-instellingen</b>   (F1 sluit · F5 herstart rit · Esc 2x stop)", Rich());
+        GUILayout.Label("<b>Fiets-instellingen</b>   (1 sluit · 3 herstart rit · Esc stopt de game)", Rich());
 
         DrawConnection();
         DrawConversion();
@@ -303,7 +296,7 @@ public class BikeDebugPanel : MonoBehaviour
     private void DrawFooter()
     {
         Section("Overig");
-        if (GUILayout.Button("Instellingen terugzetten naar Unity-standaard (daarna F5)"))
+        if (GUILayout.Button("Instellingen terugzetten naar Unity-standaard (daarna 3)"))
         {
             BikeInput.ClearPrefs();
             foreach (string key in new[] { "rpmMin", "rpmMax", "accel", "keyPresses" })
@@ -391,8 +384,10 @@ public class BikeDebugPanel : MonoBehaviour
 #endif
     }
 
-    private enum KeyId { F1, F5, Escape }
+    private enum KeyId { Panel, Restart, Quit }
 
+    // Elke actie werkt met het cijfer boven de letters, het cijfer op het numpad
+    // en (als reserve) de oude F-toets. Laptops hebben F-toetsen vaak enkel met Fn.
     private static bool Pressed(KeyId key)
     {
 #if ENABLE_INPUT_SYSTEM
@@ -400,15 +395,15 @@ public class BikeDebugPanel : MonoBehaviour
         if (k == null) return false;
         switch (key)
         {
-            case KeyId.F1: return k.f1Key.wasPressedThisFrame;
-            case KeyId.F5: return k.f5Key.wasPressedThisFrame;
+            case KeyId.Panel: return k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame || k.f1Key.wasPressedThisFrame;
+            case KeyId.Restart: return k.digit3Key.wasPressedThisFrame || k.numpad3Key.wasPressedThisFrame || k.f5Key.wasPressedThisFrame;
             default: return k.escapeKey.wasPressedThisFrame;
         }
 #else
         switch (key)
         {
-            case KeyId.F1: return Input.GetKeyDown(KeyCode.F1);
-            case KeyId.F5: return Input.GetKeyDown(KeyCode.F5);
+            case KeyId.Panel: return Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1) || Input.GetKeyDown(KeyCode.F1);
+            case KeyId.Restart: return Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3) || Input.GetKeyDown(KeyCode.F5);
             default: return Input.GetKeyDown(KeyCode.Escape);
         }
 #endif

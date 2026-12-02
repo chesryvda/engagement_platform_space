@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 
 // FpsCounter — toont de performance tijdens het testen (editor én build.exe).
 // Getekend met OnGUI: in VR enkel zichtbaar op het desktopvenster, niet in de headset.
-//   F2  aan/uit
+//   2 (of F2, of numpad 2)  aan/uit
 // - FPS: gemiddelde over een halve seconde.
 // - ms:  tijd per frame.
 // - laagste: de traagste frame van de laatste 5 seconden. Stotters (misselijkheid in VR!) zie je vooral hier.
@@ -31,9 +31,10 @@ public class FpsCounter : MonoBehaviour
     void Update()
     {
 #if ENABLE_INPUT_SYSTEM
-        if (Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame) visible = !visible;
+        Keyboard k = Keyboard.current;
+        if (k != null && (k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame || k.f2Key.wasPressedThisFrame)) visible = !visible;
 #else
-        if (Input.GetKeyDown(KeyCode.F2)) visible = !visible;
+        if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2) || Input.GetKeyDown(KeyCode.F2)) visible = !visible;
 #endif
 
         float dt = Time.unscaledDeltaTime;

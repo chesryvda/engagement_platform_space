@@ -15,7 +15,7 @@ using UnityEngine.InputSystem;
 // - Fiets: Arduino of Technopolis sturen data over een COM-poort. X pulsen = 1 omwenteling.
 // - Nep-input: elke keer je op SPATIE duwt = 1 omwenteling. Werkt altijd, ook met fiets (noodoplossing).
 // Leest de poort in de ACHTERGROND, zodat de game nooit bevriest.
-// Alles (poort, baudrate, pulsen per trap, modus) is ook in-game te wijzigen via BikeDebugPanel (F1)
+// Alles (poort, baudrate, pulsen per trap, modus) is ook in-game te wijzigen via BikeDebugPanel (toets 1)
 // en wordt bewaard in PlayerPrefs, zodat het in de build.exe werkt zonder Inspector.
 public class BikeInput : MonoBehaviour
 {
@@ -29,9 +29,9 @@ public class BikeInput : MonoBehaviour
     public static readonly int[] BaudRates = { 9600, 19200, 38400, 57600, 115200 };
 
     [Header("Fiets")]
-    [Tooltip("Uit = enkel nep-input met SPATIE. Ook te wisselen in-game met F1.")]
+    [Tooltip("Uit = enkel nep-input met SPATIE. Ook te wisselen in-game met toets 1.")]
     public bool useBike = false;
-    [Tooltip("Op Windows bv. COM5. In-game kies je de poort met F1.")]
+    [Tooltip("Op Windows bv. COM5. In-game kies je de poort met toets 1.")]
     public string portName = "COM5";
     public int baudRate = 9600;
     [Tooltip("Arduino: 12. Technopolis: vermoedelijk 24. Draai 1 keer rond en kijk hoeveel pulsen er binnenkomen.")]
@@ -39,7 +39,7 @@ public class BikeInput : MonoBehaviour
     public InputMode mode = InputMode.LinePerPulse;
 
     [Header("Instellingen")]
-    [Tooltip("Aan = wat je in-game (F1) instelt wordt onthouden en overschrijft de waarden hierboven.")]
+    [Tooltip("Aan = wat je in-game (toets 1) instelt wordt onthouden en overschrijft de waarden hierboven.")]
     public bool usePlayerPrefs = true;
 
     [Header("Live (alleen kijken)")]
