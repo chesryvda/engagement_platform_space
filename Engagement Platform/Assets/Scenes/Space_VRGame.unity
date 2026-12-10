@@ -250910,10 +250910,9 @@ MonoBehaviour:
   radarDistance: 300
   cueSpacing: 2.5
   missionControlRadio: {fileID: 8300000, guid: 18e8d222749f040c1bfad27d10ff7776, type: 3}
-  satelliteBeep: {fileID: 8300000, guid: 4a05151f54df5414c9e5a63339bba4e7, type: 3}
+  satelliteBeep: {fileID: 8300000, guid: 741e24625734ea4b31c33b72a11fbdc8, type: 3}
   satelliteHum: {fileID: 8300000, guid: 8c6489d5d6b7146d1ac0e021a78bd578, type: 3}
   dataCrackle: {fileID: 8300000, guid: 49e35f93920094acf9cdf6ea2bc92bf0, type: 3}
-  warningAlarm: {fileID: 8300000, guid: 005d2d19c141c40299b646891d72f0ef, type: 3}
   heavyClanks:
   - {fileID: 8300000, guid: e29f308c95ee84a55994f4b4673be8a9, type: 3}
   - {fileID: 8300000, guid: aec077c90c4c348b6861c53d1b768d82, type: 3}

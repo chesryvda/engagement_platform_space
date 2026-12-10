@@ -84,7 +84,8 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 
 | Bestand | Duur | Kanalen | Loop | Gebruik |
 |---|---|---|---|---|
-| `A_S2SatelliteBeepLoop.wav` | 4.0s | mono | ja | Het klassieke 'bliep... bliep' (knipoog naar Spoetnik). Mono: op de satelliet zetten met 3D spatial blend. Loop. |
+| `A_S2SatelliteBeepLoop.wav` | 4.0s | mono | ja | Het klassieke 'bliep... bliep' (knipoog naar Spoetnik). Niet meer gebruikt: klonk te veel als een hartmonitor. |
+| `A_S2SatelliteBeepLoop_V2.wav` | 4.0s | mono | ja | **V2.** Het oude bliep-geluid met één aanpassing: de 2de en 4de biep liggen een kwart lager ('bliep-bloep', zoals Spoetnik), zodat het niet meer als een hartmonitor klinkt. Timing en klank verder gelijk. Speelt in de game: 3D op de ISS (RouteAudio). Loop. |
 | `A_S2SatelliteHumLoop.wav` | 5.0s | mono | ja | Elektrisch gezoem van de satelliet als je dichtbij bent. Mono, 3D. Loop. |
 | `A_S2DataCrackleLoop.wav` | 6.0s | mono | ja | Digitaal datageknetter van de satelliet. Mono, 3D. Loop. |
 | `A_S2MusicWonderLoop.wav` | 32.0s | stereo | ja | Rustige, nieuwsgierige muziek bij de satelliet. Loop (32s). |
@@ -93,7 +94,7 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 
 | Bestand | Duur | Kanalen | Loop | Gebruik |
 |---|---|---|---|---|
-| `A_S3WarningAlarm.wav` | 3.6s | stereo |  | Waarschuwing bij het binnenvliegen van de afvalwolk. |
+| `A_S3WarningAlarm.wav` | 3.6s | stereo |  | Waarschuwing bij het binnenvliegen van de afvalwolk. Niet meer gebruikt: bewust weggehaald bij het binnenvliegen van het ruimteafval. |
 | `A_S3DebrisTick01.wav` | 1.2s | mono |  | Schroefje/klein stukje afval tikt tegen de romp. Randomiseer variant, pitch (0.9-1.1) en volume. |
 | `A_S3DebrisTick02.wav` | 1.2s | mono |  | Schroefje/klein stukje afval tikt tegen de romp. Randomiseer variant, pitch (0.9-1.1) en volume. |
 | `A_S3DebrisTick03.wav` | 1.2s | mono |  | Schroefje/klein stukje afval tikt tegen de romp. Randomiseer variant, pitch (0.9-1.1) en volume. |

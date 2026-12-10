@@ -11,10 +11,10 @@ using UnityEngine;
 ///   starts, but only for a scene that does not start at an object: there the slow zone is the cue (EngineAudio
 ///   lets the engine wind down and back up for it).
 /// - Radar ping when the ISS, the Tesla and the asteroids come into range.
-/// - The short signature sounds (ping, swell, whoosh, alarm) never pile up: they get a little room, and the
+/// - The short signature sounds (ping, swell, whoosh) never pile up: they get a little room, and the
 ///   important ones wait their turn.
 /// - ISS: satellite beep, hum and data crackle come from the ISS itself (3D).
-/// - Space debris: warning alarm, things ticking on the hull, debris whooshing past, two heavy clanks,
+/// - Space debris: things ticking on the hull, debris whooshing past, two heavy clanks,
 ///   tumbling panels creaking.
 /// - Tesla: the radio tunes in and the car radio plays from the car.
 /// - Asteroids: big and small asteroids flying past, hull groans, rock scraping.
@@ -54,7 +54,7 @@ public class RouteAudio : MonoBehaviour
     public AudioClip radarPing;
     [Tooltip("Radar ping when the ship is this many metres (along the route) from the ISS, the Tesla or the asteroids.")]
     public float radarDistance = 300f;
-    [Tooltip("Seconds a signature sound (ping, swell, whoosh, alarm) keeps the room to itself.")]
+    [Tooltip("Seconds a signature sound (ping, swell, whoosh) keeps the room to itself.")]
     [Min(0f)] public float cueSpacing = 2.5f;
 
     [Header("Scene 1 - above Earth")]
@@ -66,7 +66,6 @@ public class RouteAudio : MonoBehaviour
     public AudioClip dataCrackle;
 
     [Header("Scene 3 - space debris")]
-    public AudioClip warningAlarm;
     public AudioClip[] heavyClanks;
     [Tooltip("Looping creak, put on this many tumbling panels in the debris field (3D).")]
     public AudioClip panelCreak;
@@ -326,7 +325,6 @@ public class RouteAudio : MonoBehaviour
             // A scene that starts at an object already has its cue: the slow zone. Only the others get a whoosh.
             if (SceneRange(to, out float start, out _) && !StartsAtObject(start) && whooshes != null && whooshes.Length > 0)
                 PlayCue(whooshes[whooshIndex++ % whooshes.Length], 0.6f, CueKind.Effect, false);
-            if (to == 3) PlayCue(warningAlarm, 0.8f, CueKind.Effect, true); // waits if another signature sound is playing
         }
 
         if (to < 3) clankOne = clankTwo = false;
