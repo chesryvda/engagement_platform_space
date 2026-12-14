@@ -60,6 +60,9 @@ public class FocusStops : MonoBehaviour
     // Afremmen of traag glijden (dus nog niet aan het optrekken na het object)?
     public bool SlowingOrGliding => inStop && stopTime < tBrake + tCrawl;
 
+    // Hoeveel seconden duurt de stop nog (0 = geen stop bezig)? Dit leest TelemetryScreen.
+    public float StopTimeLeft => inStop ? Mathf.Max(0f, stops[next].duration - stopTime) : 0f;
+
     private int next;          // de volgende stop die nog moet komen
     private bool inStop;
     private float v0, vc, v1, rate, tBrake, tCrawl;

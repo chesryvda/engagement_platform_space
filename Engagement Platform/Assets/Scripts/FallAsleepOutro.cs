@@ -86,6 +86,23 @@ public class FallAsleepOutro : MonoBehaviour
     /// <summary>Is the yawn playing right now?</summary>
     public bool SleepSoundPlaying => soundPlayed && sleepSound != null && time < sleepSoundDelay + sleepSound.length;
 
+    /// <summary>Seconds since falling asleep started, or -1 when it has not started yet.</summary>
+    public float SecondsAsleep => started ? time : -1f;
+    /// <summary>Where on the route (metres) falling asleep starts.</summary>
+    public float StartDistance => routeMover.RouteLength - (startBeforeEnd > 0f ? startBeforeEnd : endFade != null ? endFade.fadeLength : 200f);
+
+    /// <summary>Seconds from the start of falling asleep until the eyes are open again after this many blinks.</summary>
+    public float SecondsForBlinks(int count)
+    {
+        float total = 0f;
+        for (int i = 0; i < droops.Count && i < count; i++)
+        {
+            total += droops[i].closing + droops[i].shut + droops[i].opening;
+            if (i < count - 1) total += droops[i].hold;
+        }
+        return total;
+    }
+
     // Seconds from the first heavy blink until the eyes stay shut.
     private float TotalTime()
     {

@@ -3,8 +3,8 @@ using UnityEngine;
 /// <summary>
 /// The sound of bad air in the cabin (too little oxygen, too much CO2), the reason the astronaut passes out at the end.
 /// - Right after the first stone has hit the windscreen (TelemetryScreen.AlarmActive) a double beep sounds every
-///   second, together with the blinking gauge, and the astronaut starts to pant in the helmet: softly at first,
-///   then louder and faster.
+///   second, together with the blinking gauge, and you start to hear the astronaut breathe: first quiet and a bit
+///   faster and faster (stress), then louder and slower, gasping for air (too little oxygen).
 /// - When the ship speeds up again between the asteroids, the heart starts pounding, faster and faster.
 /// - While the eyes fall shut (FallAsleepOutro) everything sounds duller and further away, like losing consciousness.
 ///   The heart slows down and is the last thing you hear; once everything is black it is silent.
@@ -26,13 +26,13 @@ public class Co2Alarm : MonoBehaviour
 
     [Header("Breathing")]
     public AudioClip breathingLoop;
-    [Range(0f, 1f)] public float breathingVolume = 0.85f;
-    [Tooltip("Seconds the breathing takes to build up from soft and calm to loud and fast, from the moment the alarm starts.")]
-    public float breathingBuildUp = 6f;
-    [Tooltip("How loud the breathing starts, as a part of its full volume.")]
-    [Range(0f, 1f)] public float breathingStart = 0.15f;
-    [Tooltip("Speed of the breathing at the start and once it has built up (1 = as recorded).")]
-    public float breathingCalm = 0.85f, breathingPanting = 1.2f;
+    [Range(0f, 1f)] public float breathingVolume = 0.6f;
+    [Tooltip("Part of the time until the second blink in which the breathing is still quiet and speeds up. After that it gets louder and slower.")]
+    [Range(0.1f, 0.9f)] public float breathingQuietPart = 0.45f;
+    [Tooltip("How loud the breathing is at the start, and at the end of that quiet part (parts of its full volume).")]
+    [Range(0f, 1f)] public float breathingStart = 0.05f, breathingQuiet = 0.3f;
+    [Tooltip("Speed of the breathing (1 = as recorded): at the start, at the end of the quiet part, and when gasping for air.")]
+    public float breathingCalm = 0.95f, breathingFast = 1.25f, breathingGasping = 0.78f;
 
     [Header("Heartbeat")]
     [Tooltip("One heartbeat (lub-dub) as a loop.")]
@@ -49,7 +49,7 @@ public class Co2Alarm : MonoBehaviour
 
     private ExperienceAudio.Voice alarm, breathing, heart;
     private AudioLowPassFilter alarmFilter, breathingFilter;
-    private float breathingSince, heartSince;
+    private float heartSince;
     private bool done;
 
     void LateUpdate()
@@ -71,7 +71,6 @@ public class Co2Alarm : MonoBehaviour
         bool speedingUp = telemetry.AlarmActive && (telemetry.focusStops == null || !telemetry.focusStops.SlowingOrGliding);
         if (breathing == null && breathingLoop != null && telemetry.AlarmActive)
         {
-            breathingSince = Time.time;
             breathing = Begin(audioSystem, breathingLoop, 0f, out breathingFilter);
         }
         if (heart == null && heartLoop != null && speedingUp)
@@ -102,9 +101,11 @@ public class Co2Alarm : MonoBehaviour
         }
         if (breathing != null && breathing.IsAlive)
         {
-            float build = Mathf.Clamp01((Time.time - breathingSince) / Mathf.Max(0.01f, breathingBuildUp));
-            float loud = Mathf.Lerp(breathingStart, 1f, Mathf.Pow(build, 1.3f));
-            breathing.Source.pitch = Mathf.Lerp(breathingCalm, breathingPanting, build);
+            float gone = telemetry.Distress;
+            float quiet = Mathf.SmoothStep(0f, 1f, gone / breathingQuietPart);
+            float gasp = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(breathingQuietPart, 0.9f, gone));
+            float loud = Mathf.Lerp(Mathf.Lerp(breathingStart, breathingQuiet, quiet), 1f, gasp);
+            breathing.Source.pitch = Mathf.Lerp(Mathf.Lerp(breathingCalm, breathingFast, quiet), breathingGasping, gasp);
             bool yawning = outro != null && outro.SleepSoundPlaying;
             breathing.FadeTo(yawning ? 0f : breathingVolume * loud * volume, 0.4f);
             breathingFilter.cutoffFrequency = cutoff;

@@ -7,9 +7,10 @@ using UnityEngine.UI;
 /// Left cockpit screen: the air in the cabin. Two rings, oxygen and CO2, no words, so it works in every language.
 /// - During the ride both follow how far the ship is along the route: oxygen slowly drops from 90 % and CO2 slowly
 ///   climbs to 3 % at the asteroids.
-/// - When the two asteroids collide the astronaut gets stressed and breathes faster, so CO2 climbs to 5 %.
-/// - When the first stone hits the windscreen, CO2 climbs on to 8.2 % and oxygen drops by 2 % every second: the
+/// - When the first stone of the asteroid collision hits the windscreen, oxygen drops by 2 % every second: the
 ///   astronaut gets hypoxia (too little oxygen), the reason the eyes fall shut at the end. The alarm goes off.
+/// - The astronaut starts to pant, so CO2 climbs fast at first and then slower and slower (exponentially) to 8.2 %,
+///   which it reaches when the eyes have blinked twice, whatever the speed of the player.
 /// - The CO2 ring is cyan at first, orange from 5 %, red with a warning sign from 7 %, and blinks during the alarm.
 /// The blinking starts together with the alarm sound (Co2Alarm reads AlarmActive and Co2Percent), and is calm on
 /// purpose: once per second, well below the 3 flashes per second that can be a problem for sensitive people.
@@ -37,10 +38,12 @@ public class TelemetryScreen : MonoBehaviour
 
     [Header("Source")]
     public RouteMover routeMover;
-    [Tooltip("Tells when the asteroids collide and when the first stone hits the windscreen.")]
+    [Tooltip("Tells when the first stone hits the windscreen.")]
     public AsteroidCollision collision;
-    [Tooltip("Only for Co2Alarm: tells when the ship speeds up again after the asteroids.")]
+    [Tooltip("Tells how long the asteroid stop still takes (and Co2Alarm when the ship speeds up again).")]
     public FocusStops focusStops;
+    [Tooltip("Tells when the eyes have blinked.")]
+    public FallAsleepOutro outro;
 
     [Header("Oxygen")]
     public Gauge oxygenGauge = new Gauge();
@@ -59,10 +62,12 @@ public class TelemetryScreen : MonoBehaviour
     public CanvasGroup warningSign;
     [Tooltip("CO2 (%) at the start of the ride, and when the ship arrives at the asteroids.")]
     public float co2Start = 0.5f, co2AtAsteroids = 3f;
-    [Tooltip("CO2 (%) it climbs to between the collision and the first stone hitting the windscreen (stress), and after that hit.")]
-    public float co2AfterCollision = 5f, co2End = 8.2f;
-    [Tooltip("Seconds CO2 takes to climb after the collision (a stone needs about 4 seconds to reach the windscreen), and after the hit.")]
-    public float stressRiseTime = 3.7f, hitRiseTime = 6f;
+    [Tooltip("CO2 (%) it climbs to once the astronaut is panting.")]
+    public float co2End = 8.2f;
+    [Tooltip("Shape of that climb: higher = faster at first and flatter at the end, close to 0 = a straight line.")]
+    [Range(0.1f, 6f)] public float co2Curve = 3f;
+    [Tooltip("CO2 reaches its end value when the eyes are open again after this many blinks.")]
+    [Min(0)] public int fullAfterBlinks = 2;
     [Tooltip("From these values (%) the gauge turns orange and red.")]
     public float orangeFrom = 5f, redFrom = 7f;
     [Tooltip("Seconds between the first stone hitting the windscreen and the alarm, so you hear the hit first.")]
@@ -110,9 +115,12 @@ public class TelemetryScreen : MonoBehaviour
     public float Co2Percent => co2;
     /// <summary>True from just after the first stone has hit the windscreen.</summary>
     public bool AlarmActive => alarmActive;
+    /// <summary>How far the astronaut is gone, evenly in time: 0 = the alarm starts, 1 = the eyes have blinked twice.
+    /// The breathing (Co2Alarm) and the fogging windows (GlassFog) follow this, so they fit every pedalling speed.</summary>
+    public float Distress => climb;
 
     private Look shown, from, target;
-    private float colourTime = 1f, alarmStart, hitTime = -1f, oxygenAtHit;
+    private float colourTime = 1f, alarmStart, hitTime = -1f, oxygenAtHit, climb;
     private int level = -1;
     private string lastOxygen, lastCo2;
 
@@ -140,15 +148,16 @@ public class TelemetryScreen : MonoBehaviour
         if (hitTime < 0f)
         {
             oxygen = Mathf.Lerp(oxygenStart, oxygenEnd, distance / endAt);
-            if (collision != null && collision.Bumped)
-                co2 = Climb(co2, co2AtAsteroids, co2AfterCollision, stressRiseTime);
-            else
-                co2 = Mathf.Lerp(co2Start, co2AtAsteroids, distance / Mathf.Max(1f, asteroidDistance));
+            co2 = Mathf.Lerp(co2Start, co2AtAsteroids, distance / Mathf.Max(1f, asteroidDistance));
         }
         else
         {
             oxygen = Mathf.Max(Mathf.Min(oxygenLowest, oxygenAtHit), oxygenAtHit - (Time.time - hitTime) * oxygenLossPerSecond);
-            co2 = Climb(co2, co2AfterCollision, co2End, hitRiseTime);
+            // From the panting on. How far along the climb is follows from the time that is left; that estimate
+            // corrects itself every frame, so it also fits when the player pedals faster or slower meanwhile.
+            if (alarmActive) climb = Mathf.Min(1f, climb + (1f - climb) / Mathf.Max(0.02f, SecondsUntilFull(distance)) * Time.deltaTime);
+            float curved = (1f - Mathf.Exp(-co2Curve * climb)) / (1f - Mathf.Exp(-co2Curve));
+            co2 = Mathf.Lerp(co2AtAsteroids, co2End, curved);
         }
 
         Show(oxygenGauge, oxygen, "0", ref lastOxygen);
@@ -168,10 +177,27 @@ public class TelemetryScreen : MonoBehaviour
         if (co2Group != null) co2Group.alpha = alarm ? Blink((Time.time - alarmStart) / Mathf.Max(0.35f, blinkPeriod)) : 1f;
     }
 
-    // Moves steadily to a value, at the speed that covers from..to in "seconds".
-    private static float Climb(float now, float from, float to, float seconds)
+    // Seconds until the eyes have blinked "Full After Blinks" times: what is left of the stop, the ride to where the
+    // eyes get heavy, and the blinks themselves.
+    private float SecondsUntilFull(float distance)
     {
-        return Mathf.MoveTowards(now, to, Mathf.Abs(to - from) / Mathf.Max(0.1f, seconds) * Time.deltaTime);
+        if (outro == null) return 6f;
+        float blinks = outro.SecondsForBlinks(fullAfterBlinks);
+        if (outro.SecondsAsleep >= 0f) return blinks - outro.SecondsAsleep;
+
+        float stop = 0f, metres = outro.StartDistance - distance, speed = 30f;
+        if (focusStops != null && focusStops.shipSpeed != null)
+        {
+            speed = Mathf.Max(5f, focusStops.shipSpeed.TargetSpeed);
+            stop = focusStops.StopTimeLeft;
+            if (stop > 0f) // part of the way is already covered while speeding up
+            {
+                float now = focusStops.shipSpeed.CurrentSpeed;
+                float speedUp = Mathf.Min(stop, Mathf.Max(0f, speed - now) / Mathf.Max(0.1f, focusStops.brakeRate));
+                metres -= (stop - speedUp) * now + speedUp * (now + speed) * 0.5f;
+            }
+        }
+        return stop + Mathf.Max(0f, metres) / speed + blinks;
     }
 
     // On during the beeps, then softly down until the next ones.
