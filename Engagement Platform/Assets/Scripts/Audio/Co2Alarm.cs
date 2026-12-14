@@ -2,6 +2,10 @@ using UnityEngine;
 
 /// <summary>
 /// The sound of bad air in the cabin (too little oxygen, too much CO2), the reason the astronaut passes out at the end.
+/// - Right after the first stone has hit the windscreen (TelemetryScreen.AlarmActive) a double beep sounds every
+///   second, together with the blinking gauge, and the astronaut starts to pant in the helmet: softly at first,
+///   then louder and faster.
+/// - When the ship speeds up again between the asteroids, the heart starts pounding, faster and faster.
 /// - While the eyes fall shut (FallAsleepOutro) everything sounds duller and further away, like losing consciousness.
 ///   The heart slows down and is the last thing you hear; once everything is black it is silent.
 /// - If FallAsleepOutro has a yawn, the breathing pauses for it.
@@ -23,8 +27,12 @@ public class Co2Alarm : MonoBehaviour
     [Header("Breathing")]
     public AudioClip breathingLoop;
     [Range(0f, 1f)] public float breathingVolume = 0.85f;
-    [Tooltip("Seconds the breathing takes to fade in, from the moment the alarm starts.")]
-    public float breathingFadeIn = 0.8f;
+    [Tooltip("Seconds the breathing takes to build up from soft and calm to loud and fast, from the moment the alarm starts.")]
+    public float breathingBuildUp = 6f;
+    [Tooltip("How loud the breathing starts, as a part of its full volume.")]
+    [Range(0f, 1f)] public float breathingStart = 0.15f;
+    [Tooltip("Speed of the breathing at the start and once it has built up (1 = as recorded).")]
+    public float breathingCalm = 0.85f, breathingPanting = 1.2f;
 
     [Header("Heartbeat")]
     [Tooltip("One heartbeat (lub-dub) as a loop.")]
@@ -94,9 +102,11 @@ public class Co2Alarm : MonoBehaviour
         }
         if (breathing != null && breathing.IsAlive)
         {
-            float fadeIn = Mathf.SmoothStep(0f, 1f, (Time.time - breathingSince) / Mathf.Max(0.01f, breathingFadeIn));
+            float build = Mathf.Clamp01((Time.time - breathingSince) / Mathf.Max(0.01f, breathingBuildUp));
+            float loud = Mathf.Lerp(breathingStart, 1f, Mathf.Pow(build, 1.3f));
+            breathing.Source.pitch = Mathf.Lerp(breathingCalm, breathingPanting, build);
             bool yawning = outro != null && outro.SleepSoundPlaying;
-            breathing.FadeTo(yawning ? 0f : breathingVolume * fadeIn * volume, 0.2f);
+            breathing.FadeTo(yawning ? 0f : breathingVolume * loud * volume, 0.4f);
             breathingFilter.cutoffFrequency = cutoff;
         }
     }

@@ -142837,7 +142837,7 @@ MonoBehaviour:
   co2AfterCollision: 5
   co2End: 8.2
   stressRiseTime: 3.7
-  hitRiseTime: 1.5
+  hitRiseTime: 6
   orangeFrom: 5
   redFrom: 7
   alarmDelay: 0.5
@@ -257095,7 +257095,10 @@ MonoBehaviour:
   quietMusic: 1
   breathingLoop: {fileID: 8300000, guid: 5be5578b97154472389d21b428ad4c44, type: 3}
   breathingVolume: 0.85
-  breathingFadeIn: 0.8
+  breathingBuildUp: 6
+  breathingStart: 0.15
+  breathingCalm: 0.85
+  breathingPanting: 1.2
   heartLoop: {fileID: 8300000, guid: 5c9b8e7aa434c44aabe8f256572ec139, type: 3}
   heartVolume: 0.6
   heartFadeIn: 1

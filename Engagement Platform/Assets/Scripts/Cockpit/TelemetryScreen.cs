@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// - During the ride both follow how far the ship is along the route: oxygen slowly drops from 90 % and CO2 slowly
 ///   climbs to 3 % at the asteroids.
 /// - When the two asteroids collide the astronaut gets stressed and breathes faster, so CO2 climbs to 5 %.
-/// - When the first stone hits the windscreen, CO2 shoots up to 8.2 % and oxygen drops by 2 % every second: the
+/// - When the first stone hits the windscreen, CO2 climbs on to 8.2 % and oxygen drops by 2 % every second: the
 ///   astronaut gets hypoxia (too little oxygen), the reason the eyes fall shut at the end. The alarm goes off.
 /// - The CO2 ring is cyan at first, orange from 5 %, red with a warning sign from 7 %, and blinks during the alarm.
 /// The blinking starts together with the alarm sound (Co2Alarm reads AlarmActive and Co2Percent), and is calm on
@@ -62,7 +62,7 @@ public class TelemetryScreen : MonoBehaviour
     [Tooltip("CO2 (%) it climbs to between the collision and the first stone hitting the windscreen (stress), and after that hit.")]
     public float co2AfterCollision = 5f, co2End = 8.2f;
     [Tooltip("Seconds CO2 takes to climb after the collision (a stone needs about 4 seconds to reach the windscreen), and after the hit.")]
-    public float stressRiseTime = 3.7f, hitRiseTime = 1.5f;
+    public float stressRiseTime = 3.7f, hitRiseTime = 6f;
     [Tooltip("From these values (%) the gauge turns orange and red.")]
     public float orangeFrom = 5f, redFrom = 7f;
     [Tooltip("Seconds between the first stone hitting the windscreen and the alarm, so you hear the hit first.")]
