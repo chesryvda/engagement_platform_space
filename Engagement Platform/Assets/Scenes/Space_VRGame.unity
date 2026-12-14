@@ -166402,8 +166402,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipSpeed
   cadence: {fileID: 1254539345}
   rpmForMin: 20
-  rpmForMax: 80
-  acceleration: 12
+  rpmForMax: 85
+  acceleration: 8
   p: 0
   minSpeed: 5
   maxSpeed: 10
@@ -166444,7 +166444,7 @@ MonoBehaviour:
   useBike: 0
   portName: COM3
   baudRate: 9600
-  pulsesPerRevolution: 6
+  pulsesPerRevolution: 24
   mode: 0
   usePlayerPrefs: 1
   totalRevolutions: 0
