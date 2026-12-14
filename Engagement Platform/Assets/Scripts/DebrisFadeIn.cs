@@ -34,8 +34,17 @@ public class DebrisFadeIn : MonoBehaviour
     [SerializeField] private List<Material> ditherSources = new List<Material>();
     [SerializeField] private List<Material> ditherTwins = new List<Material>();
 
+    // Switching 1600+ renderers on (and their materials over) in one frame cost ~5 ms plus a heavy first GPU
+    // frame. They are switched in groups of this size, one group per frame, while the fade is still at ~0.
+    const int RenderersPerFrame = 200;
+    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
     Renderer[] renderers;
     Material[][] originalMaterials;
+    Material[][] fadedMaterials;
+    Material[] copies;
+    Color[] baseColors;
+    bool[] hasBaseColor;
     bool started;
 
     void Awake()
@@ -51,6 +60,50 @@ public class DebrisFadeIn : MonoBehaviour
             originalMaterials[i] = renderers[i].sharedMaterials;
             if (hideOnStart) renderers[i].enabled = false;
         }
+        PrepareCopies();
+    }
+
+    // Everything the fade needs is made here, while the scene loads, so the moment the fade starts only has to
+    // switch renderers on. (Making the copies when the fade started gave a ~25 ms hitch: material copies,
+    // 330 KB of garbage and code that ran for the first time.) The copies are only put on the renderers when
+    // the fade starts, so other scripts still see the normal materials in their Start.
+    void PrepareCopies()
+    {
+        // One fade copy per original material, shared by all renderers that use it.
+        var copyOf = new Dictionary<Material, Material>();
+        var copyList = new List<Material>();
+        fadedMaterials = new Material[renderers.Length][];
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            var mats = originalMaterials[i];
+            var faded = new Material[mats.Length];
+            for (int m = 0; m < mats.Length; m++)
+            {
+                var src = mats[m];
+                if (src == null) continue;
+                if (!copyOf.TryGetValue(src, out var copy))
+                {
+                    int twin = ditherSources.IndexOf(src);
+                    copy = twin >= 0 && ditherTwins[twin] != null
+                        ? new Material(ditherTwins[twin]) { name = src.name + " (dither fade)" }
+                        : MakeTransparent(src);
+                    copyOf[src] = copy;
+                    copyList.Add(copy);
+                }
+                faded[m] = copy;
+            }
+            fadedMaterials[i] = faded;
+        }
+
+        copies = copyList.ToArray();
+        baseColors = new Color[copies.Length];
+        hasBaseColor = new bool[copies.Length];
+        for (int c = 0; c < copies.Length; c++)
+        {
+            hasBaseColor[c] = copies[c].HasProperty(BaseColorId);
+            baseColors[c] = hasBaseColor[c] ? copies[c].GetColor(BaseColorId) : Color.white;
+        }
+        SetAlpha(0f);
     }
 
     /// <summary>Starts the fade-in. Safe to call more than once.</summary>
@@ -63,56 +116,52 @@ public class DebrisFadeIn : MonoBehaviour
 
     IEnumerator Fade()
     {
-        // One transparent copy per original material, shared by all renderers that use it.
-        var copies = new Dictionary<Material, Material>();
-        var baseColors = new Dictionary<Material, Color>();
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            var mats = originalMaterials[i];
-            var faded = new Material[mats.Length];
-            for (int m = 0; m < mats.Length; m++)
-            {
-                var src = mats[m];
-                if (src == null) continue;
-                if (!copies.TryGetValue(src, out var copy))
-                {
-                    int twin = ditherSources.IndexOf(src);
-                    copy = twin >= 0 && ditherTwins[twin] != null
-                        ? new Material(ditherTwins[twin]) { name = src.name + " (dither fade)" }
-                        : MakeTransparent(src);
-                    copies[src] = copy;
-                    baseColors[copy] = copy.HasProperty("_BaseColor") ? copy.GetColor("_BaseColor") : Color.white;
-                }
-                faded[m] = copy;
-            }
-            renderers[i].sharedMaterials = faded;
-            renderers[i].enabled = true;
-        }
-
-        SetAlpha(copies.Values, baseColors, 0f);
+        // Debris that is already visible (hideOnStart off) switches over at once, so it doesn't flicker.
+        int perFrame = hideOnStart ? RenderersPerFrame : int.MaxValue;
+        int next = 0;
         float t = 0f;
+        SetAlpha(0f);
         while (t < fadeDuration)
         {
-            t += Time.deltaTime;
-            float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / fadeDuration));
-            SetAlpha(copies.Values, baseColors, a);
+            // Groups of renderers come on during the first frames. The fade is still at (almost) 0 then:
+            // after 10 frames at 90 fps it is at 0.2% of full, so nobody can see which group came first.
+            for (int end = Mathf.Min(renderers.Length, next + perFrame); next < end; next++)
+            {
+                if (renderers[next] == null) continue;
+                renderers[next].sharedMaterials = fadedMaterials[next];
+                renderers[next].enabled = true;
+            }
             yield return null;
+            t += Time.deltaTime;
+            SetAlpha(Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / fadeDuration)));
         }
+        // Very short fade, or a frame hitch: make sure all renderers are on.
+        for (; next < renderers.Length; next++)
+        {
+            if (renderers[next] == null) continue;
+            renderers[next].sharedMaterials = fadedMaterials[next];
+            renderers[next].enabled = true;
+        }
+        SetAlpha(1f);
 
-        // Back to the normal materials, then clean up the temporary copies.
+        // Back to the normal materials, a group per frame. At full alpha the dither copy looks the same as the
+        // normal material, so the switch can't be seen.
         for (int i = 0; i < renderers.Length; i++)
+        {
             if (renderers[i] != null) renderers[i].sharedMaterials = originalMaterials[i];
-        foreach (var copy in copies.Values) Destroy(copy);
+            if (hideOnStart && (i + 1) % RenderersPerFrame == 0) yield return null;
+        }
+        foreach (var copy in copies) Destroy(copy);
     }
 
-    static void SetAlpha(IEnumerable<Material> mats, Dictionary<Material, Color> baseColors, float alpha)
+    void SetAlpha(float alpha)
     {
-        foreach (var m in mats)
+        for (int i = 0; i < copies.Length; i++)
         {
-            if (!m.HasProperty("_BaseColor")) continue;
-            var c = baseColors[m];
+            if (!hasBaseColor[i]) continue;
+            var c = baseColors[i];
             c.a *= alpha;
-            m.SetColor("_BaseColor", c);
+            copies[i].SetColor(BaseColorId, c);
         }
     }
 
