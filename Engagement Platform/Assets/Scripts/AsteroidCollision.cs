@@ -72,7 +72,9 @@ public class AsteroidCollision : MonoBehaviour
     public Material rockMaterial;
     public int chunkCount = 16;
     [Tooltip("How many of the chunks fly at the windscreen and bounce off it.")]
-    public int chunksAtGlass = 4;
+    public int chunksAtGlass = 3;
+    [Tooltip("Smallest distance (metres) between two cracks on the windscreen, so no two stones hit the same spot.")]
+    public float crackSpacing = 0.16f;
     public Vector2 chunkSize = new Vector2(0.2f, 0.9f);
     public Vector2 chunkSpeed = new Vector2(3f, 8f);
 
@@ -554,6 +556,7 @@ public class AsteroidCollision : MonoBehaviour
         bottom.spinSpeed = bumpSpin * 1.25f; // the lighter one spins faster
         contactNormal = n;
 
+        var aimed = new List<Vector3>(); // windscreen spots already taken
         // Chunks: thrown out sideways (a ring across the bump direction), a few straight at the windscreen.
         Vector3 toShip = Vector3.ProjectOnPlane(ship.position - bumpPoint, n).normalized;
         for (int i = 0; i < chunks.Count; i++)
@@ -563,7 +566,7 @@ public class AsteroidCollision : MonoBehaviour
             float speed = Mathf.Lerp(chunkSpeed.x, chunkSpeed.y, (float)random.NextDouble());
             Vector3 start = bumpPoint + up * Mathf.Lerp(-0.4f, 0.4f, (float)random.NextDouble());
             Vector3 dir;
-            if (c.atGlass && RandomGlassPoint(random, out Vector3 aimPoint, out Vector3 aimNormal))
+            if (c.atGlass && SpacedGlassPoint(random, aimed, out Vector3 aimPoint, out Vector3 aimNormal))
             {
                 // Flies at the windscreen in a straight line as the player sees it (in the ship's own space), so it
                 // arrives where it was aimed however the ship speeds up or slows down meanwhile.
@@ -611,6 +614,24 @@ public class AsteroidCollision : MonoBehaviour
             ps.transform.SetPositionAndRotation(bumpPoint, ring);
             ps.Play(true);
         }
+    }
+
+    // A random spot on the windscreen at least "crackSpacing" away from the spots already taken (or, if there is no
+    // room, the spot furthest from them). Adds the spot to the list.
+    private bool SpacedGlassPoint(System.Random random, List<Vector3> taken, out Vector3 point, out Vector3 normal)
+    {
+        point = glassPoint; normal = glassNormal.normalized;
+        float best = -1f;
+        for (int attempt = 0; attempt < 40; attempt++)
+        {
+            if (!RandomGlassPoint(random, out Vector3 p, out Vector3 n)) return false;
+            float nearest = float.MaxValue;
+            foreach (var q in taken) nearest = Mathf.Min(nearest, Vector3.Distance(p, q));
+            if (nearest > best) { best = nearest; point = p; normal = n; }
+            if (nearest >= crackSpacing) break;
+        }
+        taken.Add(point);
+        return true;
     }
 
     // A random spot on the front of the windscreen (ship's own space), near the middle so the crack is in view.
