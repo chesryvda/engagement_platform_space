@@ -155,6 +155,9 @@ public class AsteroidCollision : MonoBehaviour
 
     /// <summary>How many stones have hit (and cracked) the windscreen so far.</summary>
     public int GlassHits => glassHits;
+    /// <summary>Where those stones went through the windscreen (ship's own space).</summary>
+    public IReadOnlyList<Vector3> Holes => holes;
+    private readonly List<Vector3> holes = new List<Vector3>();
 
     private Rock top, bottom;
     private readonly List<Chunk> chunks = new List<Chunk>();
@@ -755,6 +758,7 @@ public class AsteroidCollision : MonoBehaviour
     // A small round crack on the windscreen at "hit" (ship's own space). It stays there for the rest of the ride.
     private void Crack(Vector3 hit, Vector3 normal, float impactSpeed)
     {
+        holes.Add(hit);
         if (crackSound != null && ExperienceAudio.Instance != null)
             ExperienceAudio.Instance.Play3D(crackSound, AudioCategory.Effects, ship, hit,
                                             crackVolume, UnityEngine.Random.Range(0.92f, 1.08f), 2f, 20f);

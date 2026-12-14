@@ -1,13 +1,12 @@
-// Condensation on the inside of the cockpit windows (GlassFog). A milky, see-through layer that grows from the lower
-// edge of the glass upwards, with an uneven border and a fine grain. URP, works in VR (single-pass instanced).
+// Condensation on the inside of the cockpit windows (GlassFog). A fresh patch with every breath in front of the face,
+// and fog that stays behind and spreads out from there, with an uneven border and a fine grain of tiny droplets.
+// Clear around the holes in the glass. URP, works in VR (single-pass instanced).
 Shader "EngagementPlatform/GlassFog"
 {
     Properties
     {
         _Color ("Fog colour", Color) = (0.30, 0.34, 0.39, 1)
         _Thickest ("Thickest (alpha, per side of the glass)", Range(0, 1)) = 0.85
-        _Bottom ("Lowest glass (ship height, m)", Float) = 1.9
-        _Top ("Highest glass (ship height, m)", Float) = 2.58
         _Amount ("Amount (set by GlassFog)", Range(0, 1)) = 0
     }
     SubShader
@@ -26,8 +25,12 @@ Shader "EngagementPlatform/GlassFog"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
-                float _Thickest, _Bottom, _Top, _Amount;
+                float _Thickest, _Amount;
             CBUFFER_END
+            float _Breath;      // the patch of the breath of this moment
+            float3 _Mouth;      // ship space
+            float4 _Holes[8];
+            float _HoleCount;
             float4x4 _ToShip; // from the mesh to the ship, so the pattern stays put on the glass
 
             struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -54,16 +57,31 @@ Shader "EngagementPlatform/GlassFog"
             half4 Frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-                float height = saturate((i.p.y - _Bottom) / max(0.01, _Top - _Bottom));
+                // How far this spot is from where the breath lands: the glass straight ahead first, the sides and top later.
+                float3 dir = normalize(i.p - _Mouth);
+                float away = acos(clamp(dot(dir, normalize(float3(0.0, 0.16, 1.0))), -1.0, 1.0));
                 float uneven = Noise(i.p * 5.0) * 0.6 + Noise(i.p * 13.0 + 3.0) * 0.4 - 0.5;
-                // 0..1 how far the fog has come at this height; the top only fogs up at the end.
-                float fog = smoothstep(0.0, 1.0, _Amount * 2.0 - height * 0.95 + uneven * 0.45 * saturate(_Amount * 4.0));
-                fog *= saturate(_Amount * 3.0);
-                float grain = Noise(i.p * 160.0) * 0.6 + Noise(i.p * 70.0) * 0.4;
-                fog *= lerp(0.88, 1.0, grain) * lerp(0.85, 1.0, saturate(uneven + 0.6));
-                fog *= lerp(0.3, 1.0, _Amount * _Amount);               // thin at first, then thicker and thicker
-                fog = lerp(fog, 1.0, smoothstep(0.8, 1.0, _Amount));    // no thin spots left once it is fully fogged up
-                return half4(_Color.rgb * lerp(0.92, 1.06, grain), fog * _Thickest);
+                float edge = away + uneven * 0.35;
+
+                // What stayed behind from all the breaths so far: spreads out and gets thicker.
+                float fog = smoothstep(0.0, 0.45, _Amount * 2.3 - edge) * saturate(_Amount * 5.0);
+                fog *= lerp(0.45, 1.0, _Amount * _Amount);
+                fog = lerp(fog, 1.0, smoothstep(0.8, 1.0, _Amount)); // no thin spots left once it is fully fogged up
+                // The breath of this moment: a soft round patch that grows while breathing out and dries up again.
+                float size = 0.30 + 0.30 * _Breath;
+                float patch = saturate(_Breath * 1.1) * 0.75 * smoothstep(size, size * 0.45, edge);
+                fog = 1.0 - (1.0 - fog) * (1.0 - patch);
+
+                // Tiny droplets: a fine grain, coarser where it is wet.
+                float grain = Noise(i.p * 230.0) * 0.55 + Noise(i.p * 90.0) * 0.45;
+                fog *= lerp(0.80, 1.0, grain);
+
+                // The air rushes out through the holes and takes the moisture along.
+                for (int h = 0; h < (int)_HoleCount; h++)
+                    fog *= smoothstep(0.007, 0.045, distance(i.p, _Holes[h].xyz) + uneven * 0.02);
+
+                // Fresh droplets scatter more light, so the breath of this moment is a bit whiter.
+                return half4(_Color.rgb * lerp(0.92, 1.06, grain) * (1.0 + 0.45 * patch), fog * _Thickest);
             }
             ENDHLSL
         }

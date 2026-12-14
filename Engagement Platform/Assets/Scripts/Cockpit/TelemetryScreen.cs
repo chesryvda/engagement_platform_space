@@ -7,10 +7,15 @@ using UnityEngine.UI;
 /// Left cockpit screen: the air in the cabin. Two rings, oxygen and CO2, no words, so it works in every language.
 /// - During the ride both follow how far the ship is along the route: oxygen slowly drops from 90 % and CO2 slowly
 ///   climbs to 3 % at the asteroids.
-/// - When the first stone of the asteroid collision hits the windscreen, oxygen drops by 2 % every second: the
-///   astronaut gets hypoxia (too little oxygen), the reason the eyes fall shut at the end. The alarm goes off.
-/// - The astronaut starts to pant, so CO2 climbs fast at first and then slower and slower (exponentially) to 8.2 %,
-///   which it reaches when the eyes have blinked twice, whatever the speed of the player.
+/// - When the stones of the asteroid collision go through the windscreen, the air leaks out through the holes and
+///   oxygen drops: the astronaut gets hypoxia, the reason the eyes fall shut at the end. The alarm goes off.
+///   Real physics: air escapes into space at the speed of sound, so the pressure drops by the same part every
+///   second: p(t) = p0 * exp(-t / T), with T = volume / (leak coefficient * area of the holes * 198.6 m/s).
+///   With 3 holes of 12.7 mm in 2 m3: T = 38 s, so 2.3 % per second at first and slower later on.
+/// - Little fresh air reaches the helmet any more, so the CO2 the astronaut breathes out piles up there:
+///   C(t) = Cmax - (Cmax - 3 %) * exp(-t / T). It climbs fast at first and then slower. Somebody who pedals harder
+///   makes more CO2 (about 1.5 to 2.8 litres per minute for 3 litres of air in the helmet), so it goes faster.
+///   It reaches 8.2 % when the eyes have blinked twice.
 /// - The CO2 ring is cyan at first, orange from 5 %, red with a warning sign from 7 %, and blinks during the alarm.
 /// The blinking starts together with the alarm sound (Co2Alarm reads AlarmActive and Co2Percent), and is calm on
 /// purpose: once per second, well below the 3 flashes per second that can be a problem for sensitive people.
@@ -49,10 +54,12 @@ public class TelemetryScreen : MonoBehaviour
     public Gauge oxygenGauge = new Gauge();
     [Tooltip("Oxygen at the start of the ride, and what it would be at the end without the collision (%).")]
     public float oxygenStart = 90f, oxygenEnd = 87f;
-    [Tooltip("How much oxygen is lost every second after a stone has hit the windscreen (%).")]
-    public float oxygenLossPerSecond = 2f;
-    [Tooltip("Oxygen never drops below this (%).")]
-    public float oxygenLowest = 40f;
+    [Tooltip("Air in the cockpit (m3). More air = oxygen drops slower.")]
+    [Min(0.1f)] public float cabinVolume = 2f;
+    [Tooltip("Width of the hole a stone makes in the windscreen (mm).")]
+    [Min(0.1f)] public float holeDiameter = 12.7f;
+    [Tooltip("The air squeezes together in a hole with sharp edges, so only this part of the hole counts.")]
+    [Range(0.3f, 1f)] public float leakCoefficient = 0.7f;
 
     [Header("CO2")]
     public Gauge co2Gauge = new Gauge();
@@ -65,7 +72,7 @@ public class TelemetryScreen : MonoBehaviour
     [Tooltip("CO2 (%) it climbs to once the astronaut is panting.")]
     public float co2End = 8.2f;
     [Tooltip("Shape of that climb: higher = faster at first and flatter at the end, close to 0 = a straight line.")]
-    [Range(0.1f, 6f)] public float co2Curve = 3f;
+    [Range(0.1f, 6f)] public float co2Curve = 1.5f;
     [Tooltip("CO2 reaches its end value when the eyes are open again after this many blinks.")]
     [Min(0)] public int fullAfterBlinks = 2;
     [Tooltip("From these values (%) the gauge turns orange and red.")]
@@ -120,7 +127,7 @@ public class TelemetryScreen : MonoBehaviour
     public float Distress => climb;
 
     private Look shown, from, target;
-    private float colourTime = 1f, alarmStart, hitTime = -1f, oxygenAtHit, climb;
+    private float colourTime = 1f, alarmStart, hitTime = -1f, climb;
     private int level = -1;
     private string lastOxygen, lastCo2;
 
@@ -142,7 +149,6 @@ public class TelemetryScreen : MonoBehaviour
         if (hitTime < 0f && (skipped || (collision != null && collision.GlassHits > 0)))
         {
             hitTime = Time.time;
-            oxygenAtHit = oxygen;
         }
 
         if (hitTime < 0f)
@@ -152,7 +158,8 @@ public class TelemetryScreen : MonoBehaviour
         }
         else
         {
-            oxygen = Mathf.Max(Mathf.Min(oxygenLowest, oxygenAtHit), oxygenAtHit - (Time.time - hitTime) * oxygenLossPerSecond);
+            int holes = collision != null && collision.GlassHits > 0 ? collision.GlassHits : 3;
+            oxygen *= Mathf.Exp(-Time.deltaTime / LeakTime(holes));
             // From the panting on. How far along the climb is follows from the time that is left; that estimate
             // corrects itself every frame, so it also fits when the player pedals faster or slower meanwhile.
             if (alarmActive) climb = Mathf.Min(1f, climb + (1f - climb) / Mathf.Max(0.02f, SecondsUntilFull(distance)) * Time.deltaTime);
@@ -175,6 +182,14 @@ public class TelemetryScreen : MonoBehaviour
         if (alarm && !alarmActive) alarmStart = Time.time;
         alarmActive = alarm;
         if (co2Group != null) co2Group.alpha = alarm ? Blink((Time.time - alarmStart) / Mathf.Max(0.35f, blinkPeriod)) : 1f;
+    }
+
+    // Seconds in which the pressure drops to 37 % (1/e) with this many holes. Into a vacuum the air leaves at the
+    // speed of sound ("choked flow"); for air of 20 degrees that comes down to 198.6 m/s of cabin air per m2 of hole.
+    private float LeakTime(int holes)
+    {
+        float radius = holeDiameter * 0.0005f;
+        return cabinVolume / (leakCoefficient * holes * Mathf.PI * radius * radius * 198.6f);
     }
 
     // Seconds until the eyes have blinked "Full After Blinks" times: what is left of the stop, the ride to where the

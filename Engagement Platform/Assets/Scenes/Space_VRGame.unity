@@ -48165,11 +48165,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GlassFog
   telemetry: {fileID: 1056329358}
+  breathing: {fileID: 1912341109}
   layer: {fileID: 374443417}
   ship: {fileID: 371570809}
-  fogFrom: 0.2
+  mouth: {x: 0.1, y: 2.13, z: 0}
+  fogFrom: 0.1
   fogFull: 0.85
+  dryTime: 1.8
   amount: 0
+  breath: 0
 --- !u!23 &374443417
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -142930,8 +142934,9 @@ MonoBehaviour:
     labelGlow: {fileID: 804403971}
   oxygenStart: 90
   oxygenEnd: 87
-  oxygenLossPerSecond: 2
-  oxygenLowest: 40
+  cabinVolume: 2
+  holeDiameter: 12.7
+  leakCoefficient: 0.7
   co2Gauge:
     fill: {fileID: 21312780}
     glow: {fileID: 1419371975}
@@ -142945,7 +142950,7 @@ MonoBehaviour:
   co2Start: 0.5
   co2AtAsteroids: 3
   co2End: 8.2
-  co2Curve: 3
+  co2Curve: 1.5
   fullAfterBlinks: 2
   orangeFrom: 5
   redFrom: 7

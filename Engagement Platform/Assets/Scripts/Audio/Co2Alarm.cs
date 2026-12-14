@@ -52,6 +52,22 @@ public class Co2Alarm : MonoBehaviour
     private float heartSince;
     private bool done;
 
+    // When the astronaut breathes out in A_S6HeavyBreathLoop (seconds in the clip: from, to).
+    private static readonly Vector2[] Exhales = { new Vector2(0.95f, 1.95f), new Vector2(3.02f, 3.99f), new Vector2(5.14f, 6.19f) };
+    private float effort;
+
+    /// <summary>How hard the astronaut breathes out right now: 0 = not (breathing in), 1 = gasping. GlassFog follows it.</summary>
+    public float Exhale
+    {
+        get
+        {
+            if (breathing == null || !breathing.IsAlive) return 0f;
+            float t = breathing.Source.time;
+            foreach (var e in Exhales) if (t >= e.x && t <= e.y) return Mathf.Lerp(0.5f, 1f, effort);
+            return 0f;
+        }
+    }
+
     void LateUpdate()
     {
         var audioSystem = ExperienceAudio.Instance;
@@ -105,6 +121,7 @@ public class Co2Alarm : MonoBehaviour
             float quiet = Mathf.SmoothStep(0f, 1f, gone / breathingQuietPart);
             float gasp = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(breathingQuietPart, 0.9f, gone));
             float loud = Mathf.Lerp(Mathf.Lerp(breathingStart, breathingQuiet, quiet), 1f, gasp);
+            effort = loud;
             breathing.Source.pitch = Mathf.Lerp(Mathf.Lerp(breathingCalm, breathingFast, quiet), breathingGasping, gasp);
             bool yawning = outro != null && outro.SleepSoundPlaying;
             breathing.FadeTo(yawning ? 0f : breathingVolume * loud * volume, 0.4f);
