@@ -80,7 +80,7 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 | `A_S1MissionControlRadioLoop.wav` | 12.0s | stereo | ja | Zwak, onverstaanbaar radioverkeer/ruis 'van de aarde'. Heel stil onder de mix leggen. Loop. |
 | `A_S1EngineIdleLoop.wav` | 4.0s | mono | ja | Stationair pruttelende motor wanneer de bezoeker stilstaat (aanmoediging om te trappen). Loop. |
 
-| `A_S1AstronautYawn.wav` | 2.8s | mono |  | Geeuw van de astronaut in twee stukjes (een grote geeuw en daarna een kleiner 'ahhh'), bij het wakker worden (begin van de rit). Speelt in de game: plat (2D), 0,2 s na de eerste trap (WakeUpIntro) en opnieuw bij het inslapen op het einde (FallAsleepOutro). **Extern, CC-BY 3.0, naamsvermelding verplicht**, zie *Externe geluiden*. |
+| `A_S1AstronautYawn.wav` | 2.8s | mono |  | Geeuw van de astronaut in twee stukjes (een grote geeuw en daarna een kleiner 'ahhh'), bij het wakker worden (begin van de rit). Speelt in de game: plat (2D), 0,2 s na de eerste trap (WakeUpIntro). **Extern, CC-BY 3.0, naamsvermelding verplicht**, zie *Externe geluiden*. |
 
 ### Scene2_Satellite
 
@@ -148,8 +148,10 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 | `A_S6SpeedometerAccel.wav` | 6.7s | mono |  | Snelheidsmeter-tikjes die steeds sneller gaan (6s). |
 | `A_S6MoonBoom.wav` | 10.2s | stereo |  | Diepe, warme 'boem' + akkoord wanneer de maan het beeld vult. |
 | `A_S6WhiteoutShimmer.wav` | 7.0s | stereo |  | Heldere, luchtige shimmer die met de fade naar wit oplost. |
-| `A_S6SonicLogo.wav` | 5.0s | stereo |  | Rustig 'sonic logo' bij het verschijnen van het Technopolis-logo. |
-| `A_S6MusicFinale.wav` | 21.5s | stereo |  | Episch einde: muziek bouwt op en lost op in een groot C-akkoord (~21s, geen loop). Starten rond 1:43. |
+| `A_S6SonicLogo.wav` | 5.0s | stereo |  | Rustig 'sonic logo' bij het verschijnen van het Technopolis-logo. Niet meer gebruikt: het einde is nu flauwvallen door te veel CO₂. |
+| `A_S6MusicFinale.wav` | 21.5s | stereo |  | Episch einde: muziek bouwt op en lost op in een groot C-akkoord (~21s, geen loop). Starten rond 1:43. Niet meer gebruikt (zelfde reden). |
+| `A_S6Co2AlarmLoop.wav` | 1.0s | mono | ja | Alarm bij te veel CO₂: dubbele piep, precies 1 s lang zodat hij gelijk loopt met het pinken van de CO₂-meter (8%). Wordt doffer en zachter terwijl de ogen dichtvallen (Co2Alarm). |
+| `A_S6HeavyBreathLoop.wav` | 6.4s | mono | ja | Zware ademhaling van de astronaut in de helm, vanaf 7,7% CO₂, tot de ogen dicht zijn (Co2Alarm). |
 
 ## Wat ontbreekt / later te vervangen
 
