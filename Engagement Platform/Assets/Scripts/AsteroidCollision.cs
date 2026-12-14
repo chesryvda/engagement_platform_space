@@ -166,7 +166,10 @@ public class AsteroidCollision : MonoBehaviour
     private Transform ship;
     private Vector3 up;
     private float length, bumpDistanceOnRoute, crawlStartDistance;
-    private FieldInfo activeStopField, stopTimeField, tBrakeField;
+    private FieldInfo activeStopField, stopTimeField, tBrakeField, vcField, rateField;
+    private int[] glassCandidates;   // front windscreen triangles that stones may aim at (see RandomGlassPoint)
+    private float[] glassWeights;    // their areas
+    private float glassWeightTotal;
     private Vector3 lastShipPos, shipVelocity;
     private bool placed;
     private float unduckAt = -1f;
@@ -181,6 +184,9 @@ public class AsteroidCollision : MonoBehaviour
         activeStopField = typeof(FocusStops).GetField("activeStop", bf);
         stopTimeField = typeof(FocusStops).GetField("stopTime", bf);
         tBrakeField = typeof(FocusStops).GetField("tBrake", bf);
+        vcField = typeof(FocusStops).GetField("vc", bf);
+        rateField = typeof(FocusStops).GetField("rate", bf);
+        PrepareGlassCandidates();
 
         var random = new System.Random(31);
         top = MakeRock(topRock, topShape, random);
@@ -398,12 +404,8 @@ public class AsteroidCollision : MonoBehaviour
                 // speed up. Where each rock is follows from the predicted time left until the bump (the ship is then
                 // "distanceAhead" from the bump point), so the bump always happens at the same moment.
                 float left = TimeToImpact();
-                foreach (var r in new[] { top, bottom })
-                {
-                    float target = GapAt(r, left);
-                    float rate = SpeedAt(r, left) * 1.5f + 0.5f; // smooths out small jumps in the prediction
-                    r.gap = Mathf.MoveTowards(r.gap, target, rate * dt);
-                }
+                MoveGap(top, left, dt);
+                MoveGap(bottom, left, dt);
                 gapTop = top.gap; gapBottom = bottom.gap;
                 if (left < fullSpeedTime + speedUpTime) phase = Phase.Coming;
                 if (phase == Phase.Coming && (left <= 0f || (top.gap <= 0.001f && bottom.gap <= 0.001f))) Bump();
@@ -422,6 +424,14 @@ public class AsteroidCollision : MonoBehaviour
         bottom.t.SetPositionAndRotation(bottom.position, bottom.rotation);
 
         UpdateChunks(dt);
+    }
+
+    // Long before the bump the rock drifts slowly; in the last seconds it smoothly speeds up (no array per frame).
+    private void MoveGap(Rock r, float left, float dt)
+    {
+        float target = GapAt(r, left);
+        float rate = SpeedAt(r, left) * 1.5f + 0.5f; // smooths out small jumps in the prediction
+        r.gap = Mathf.MoveTowards(r.gap, target, rate * dt);
     }
 
     // The bump point: on the route, "distanceAhead" in front of where the ship is at the bump.
@@ -462,11 +472,10 @@ public class AsteroidCollision : MonoBehaviour
         float meet = bumpDistanceOnRoute - distanceAhead;
         if (d >= meet) return 0f;
         float speed = Mathf.Max(0.5f, focusStops.shipSpeed.CurrentSpeed);
-        var bf = BindingFlags.NonPublic | BindingFlags.Instance;
         if (StopRunning(out float clock, out float tBrake))
         {
-            float vc = Mathf.Max(0.5f, (float)typeof(FocusStops).GetField("vc", bf).GetValue(focusStops));
-            float rate = Mathf.Max(0.01f, (float)typeof(FocusStops).GetField("rate", bf).GetValue(focusStops));
+            float vc = Mathf.Max(0.5f, (float)vcField.GetValue(focusStops));
+            float rate = Mathf.Max(0.01f, (float)rateField.GetValue(focusStops));
             if (clock >= tBrake) return (meet - d) / vc;
             float tb = tBrake - clock;                         // braking time left
             float crawlFrom = d + speed * tb - 0.5f * rate * tb * tb;
@@ -605,6 +614,7 @@ public class AsteroidCollision : MonoBehaviour
             emitter.SetParent(transform, false);
             emitter.position = bumpPoint;
             ExperienceAudio.Instance.Play3D(bumpSound, AudioCategory.Effects, emitter, Vector3.zero, bumpVolume, 1f, 40f, 400f);
+            Destroy(emitter.gameObject, bumpSound.length + 1f); // ExperienceAudio skips voices whose object is gone
             if (duckOthers)
             {
                 ExperienceAudio.Instance.SetLisaSpeaking(true);
@@ -640,27 +650,34 @@ public class AsteroidCollision : MonoBehaviour
         return true;
     }
 
+    // Finds the front windscreen triangles once at the start, instead of up to 120 times in the frame of the bump.
+    private void PrepareGlassCandidates()
+    {
+        var candidates = new List<int>();
+        var weights = new List<float>();
+        glassWeightTotal = 0f;
+        if (glassTriangles != null)
+            for (int i = 0; i + 2 < glassTriangles.Length; i += 3)
+            {
+                Vector3 a = glassTriangles[i], b = glassTriangles[i + 1], c = glassTriangles[i + 2];
+                Vector3 n = Vector3.Cross(b - a, c - a);
+                Vector3 mid = (a + b + c) / 3f;
+                if (n.normalized.z < 0.25f || Mathf.Abs(mid.x) > aimWidth || mid.z < 0.3f) continue; // front part only
+                candidates.Add(i); weights.Add(n.magnitude * 0.5f); glassWeightTotal += n.magnitude * 0.5f;
+            }
+        glassCandidates = candidates.ToArray();
+        glassWeights = weights.ToArray();
+    }
+
     // A random spot on the front of the windscreen (ship's own space), near the middle so the crack is in view.
     private bool RandomGlassPoint(System.Random random, out Vector3 point, out Vector3 normal)
     {
         point = glassPoint; normal = glassNormal.normalized;
-        if (glassTriangles == null || glassTriangles.Length < 3) return false;
-        var candidates = new List<int>();
-        var weights = new List<float>();
-        float total = 0f;
-        for (int i = 0; i + 2 < glassTriangles.Length; i += 3)
-        {
-            Vector3 a = glassTriangles[i], b = glassTriangles[i + 1], c = glassTriangles[i + 2];
-            Vector3 n = Vector3.Cross(b - a, c - a);
-            Vector3 mid = (a + b + c) / 3f;
-            if (n.normalized.z < 0.25f || Mathf.Abs(mid.x) > aimWidth || mid.z < 0.3f) continue; // front part only
-            candidates.Add(i); weights.Add(n.magnitude * 0.5f); total += n.magnitude * 0.5f;
-        }
-        if (candidates.Count == 0) return false;
-        float pick = (float)random.NextDouble() * total;
+        if (glassCandidates == null || glassCandidates.Length == 0) return false;
+        float pick = (float)random.NextDouble() * glassWeightTotal;
         int k = 0;
-        while (k < candidates.Count - 1 && pick > weights[k]) { pick -= weights[k]; k++; }
-        int t = candidates[k];
+        while (k < glassCandidates.Length - 1 && pick > glassWeights[k]) { pick -= glassWeights[k]; k++; }
+        int t = glassCandidates[k];
         float u = (float)random.NextDouble(), w = (float)random.NextDouble();
         if (u + w > 1f) { u = 1f - u; w = 1f - w; }
         Vector3 p0 = glassTriangles[t], p1 = glassTriangles[t + 1], p2 = glassTriangles[t + 2];
