@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// End of the experience: arriving at the Moon you fall asleep again. Where the white end fade used to start,
+/// End of the experience: arriving at the Moon there is too much CO2 in the cabin (TelemetryScreen, Co2Alarm) and
+/// you pass out. Where the white end fade used to start,
 /// the eyes get heavy: they blink a few times (closing longer and opening less far each time, the view
 /// getting blurrier) and then stay shut. On the black, a white Technopolis logo fades in.
 /// - While blinking, the eyes are drawn by EyesEffectFeature (URP renderer feature) on the finished image,
@@ -79,6 +80,24 @@ public class FallAsleepOutro : MonoBehaviour
     private bool soundPlayed;
     private float quietUntil = -1f, normalEngine = -1f;
     private Vector3 logoForward = Vector3.forward;
+
+    /// <summary>How far you have fallen asleep: 0 = wide awake, 1 = the eyes are shut for good.</summary>
+    public float AsleepAmount => closed ? 1f : started ? Mathf.Clamp01(time / Mathf.Max(0.01f, TotalTime())) : 0f;
+    /// <summary>Is the yawn playing right now?</summary>
+    public bool SleepSoundPlaying => soundPlayed && sleepSound != null && time < sleepSoundDelay + sleepSound.length;
+
+    // Seconds from the first heavy blink until the eyes stay shut.
+    private float TotalTime()
+    {
+        float total = 0f;
+        foreach (var d in droops)
+        {
+            total += d.closing;
+            if (d.reopen <= 0f) break;
+            total += d.shut + d.opening + d.hold;
+        }
+        return total;
+    }
 
     void Start()
     {

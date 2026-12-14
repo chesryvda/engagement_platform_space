@@ -4,132 +4,194 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Live telemetry screen with four rings: oxygen, fuel, outside temperature and cabin pressure. No words, only
-/// numbers, units and icons, so it works in every language.
-/// Every value sways a little all the time (slow, smooth noise) so the screen looks alive without distracting;
-/// the dark part of each ring is the "empty" part and follows the value smoothly.
-/// - Oxygen (%): around 98 %.
-/// - Fuel (%): starts at 85 % and goes down along the route. Pedalling harder burns a little more.
-/// - Outside temperature (°C): around -120 °C. Ring scale: tempRingMin (empty) to tempRingMax (full).
-/// - Cabin pressure (kPa): around 101 kPa. Ring scale: pressureRingMin (empty) to pressureRingMax (full).
+/// Left cockpit screen: the air in the cabin. Two rings, oxygen and CO2, no words, so it works in every language.
+/// Both values follow how far the ship is along the route (not the clock), so every ride tells the same story:
+/// - Oxygen slowly drops from 90 to 87 %.
+/// - CO2 climbs from 0.5 % to 8 % at "Alarm Distance" (just after the asteroids) and then on to 8.2 %.
+/// - The CO2 ring is cyan at first, orange from 5 %, red with a warning sign from 7 %, and blinks from 8 %.
+/// The blinking starts together with the alarm sound (Co2Alarm reads AlarmActive and Co2Percent), and is calm on
+/// purpose: once per second, well below the 3 flashes per second that can be a problem for sensitive people.
 /// </summary>
 public class TelemetryScreen : MonoBehaviour
 {
-    [Header("Sources")]
-    public ShipSpeed shipSpeed;
+    [System.Serializable]
+    public class Gauge
+    {
+        [Tooltip("Bright part of the ring (Image, Filled, Radial 360, from the top, clockwise).")]
+        public Image fill;
+        [Tooltip("Soft glow behind the ring.")]
+        public Image glow;
+        [Tooltip("The dim ring underneath, and its two thin edge lines.")]
+        public Image empty, outline;
+        public TMP_Text value;
+        public Image label, labelGlow;
+    }
+
+    [System.Serializable]
+    public struct Look
+    {
+        public Color fill, text, empty, outline, glow;
+    }
+
+    [Header("Source")]
     public RouteMover routeMover;
 
     [Header("Oxygen")]
-    public TMP_Text oxygenText;
-    [Tooltip("Dark 'empty' part of the ring (Image, Filled, Radial 360, from the top, counter-clockwise).")]
-    public Image oxygenEmpty;
-    public float oxygenPercent = 98f;
-    [Tooltip("How many percent the oxygen sways up and down.")]
-    public float oxygenSway = 1.2f;
+    public Gauge oxygenGauge = new Gauge();
+    [Tooltip("Oxygen at the start and at the end of the ride (%).")]
+    public float oxygenStart = 90f, oxygenEnd = 87f;
 
-    [Header("Fuel")]
-    public TMP_Text fuelText;
-    public Image fuelEmpty;
-    [Tooltip("Fuel at the start and at the end of the route (%).")]
-    public float fuelStart = 85f, fuelEnd = 62f;
-    [Tooltip("Extra fuel used over the whole ride when pedalling at full speed all the time (%).")]
-    public float fuelExtraAtFullSpeed = 6f;
-    [Tooltip("Real ship speed (m/s) that counts as full speed.")]
-    public float fullSpeed = 60f;
-    [Tooltip("How many percent the fuel reading flutters (sloshing).")]
-    public float fuelSway = 0.6f;
+    [Header("CO2")]
+    public Gauge co2Gauge = new Gauge();
+    [Tooltip("The whole CO2 gauge, so it can blink as one.")]
+    public CanvasGroup co2Group;
+    [Tooltip("Warning sign (with its glow), shown while CO2 is red.")]
+    public CanvasGroup warningSign;
+    [Tooltip("CO2 at the start and at the end of the ride (%).")]
+    public float co2Start = 0.5f, co2End = 8.2f;
+    [Tooltip("From these values (%) the gauge turns orange, turns red, and starts to blink (with the alarm).")]
+    public float orangeFrom = 5f, redFrom = 7f, alarmFrom = 8f;
 
-    [Header("Outside temperature")]
-    public TMP_Text temperatureText;
-    public Image temperatureEmpty;
-    public float outsideTemperature = -120f;
-    [Tooltip("How many degrees the temperature sways up and down.")]
-    public float temperatureDrift = 3f;
-    [Tooltip("Temperatures for an empty and a full ring (°C).")]
-    public float tempRingMin = -160f, tempRingMax = -80f;
+    [Header("Where on the route (metres)")]
+    [Tooltip("Here CO2 reaches 'Alarm From': just after the asteroids, a moment before the eyes get heavy.")]
+    public float alarmDistance = 2550f;
+    [Tooltip("The end values are reached this many metres before the end of the route, so you still see them before your eyes close.")]
+    public float endValuesBeforeEnd = 100f;
 
-    [Header("Cabin pressure")]
-    public TMP_Text pressureText;
-    public Image pressureEmpty;
-    public float pressureKPa = 101.3f;
-    [Tooltip("How many kPa the pressure sways up and down.")]
-    public float pressureSway = 0.5f;
-    [Tooltip("Pressures for an empty and a full ring (kPa).")]
-    public float pressureRingMin = 90f, pressureRingMax = 110f;
+    [Header("Colours")]
+    public Look normal = new Look
+    {
+        fill = new Color32(208, 252, 251, 255), text = new Color32(222, 250, 250, 255), empty = new Color32(28, 61, 93, 255),
+        outline = new Color32(60, 105, 145, 255), glow = new Color32(60, 190, 220, 110)
+    };
+    public Look orange = new Look
+    {
+        fill = new Color32(255, 150, 40, 255), text = new Color32(255, 214, 165, 255), empty = new Color32(70, 42, 24, 255),
+        outline = new Color32(255, 150, 60, 255), glow = new Color32(255, 130, 30, 110)
+    };
+    public Look red = new Look
+    {
+        fill = new Color32(254, 74, 78, 255), text = new Color32(255, 178, 182, 255), empty = new Color32(69, 26, 43, 255),
+        outline = new Color32(254, 84, 88, 255), glow = new Color32(255, 40, 50, 130)
+    };
+    [Tooltip("Seconds it takes to change from one colour to the next.")]
+    public float colourFade = 0.8f;
 
-    [Header("Sway")]
-    [Tooltip("How fast the values sway. Bigger = livelier. Keep it low for a calm screen.")]
-    public float swaySpeed = 0.25f;
-
-    [Header("Units (rich text after the number)")]
-    public string percentSuffix = "<size=35%>%</size>";
-    public string temperatureSuffix = "<size=35%>°C</size>";
-    public string pressureSuffix = "<size=35%>kPa</size>";
+    [Header("Blinking")]
+    [Tooltip("Seconds per blink. Same length as the alarm loop, so light and sound stay together.")]
+    public float blinkPeriod = 1f;
+    [Tooltip("How bright the gauge stays between two blinks.")]
+    [Range(0f, 1f)] public float blinkLow = 0.15f;
 
     [Header("Live (read only)")]
     [SerializeField] private float oxygen;
-    [SerializeField] private float fuel;
-    [SerializeField] private float extraBurn;
-    [SerializeField] private float temperatureNow;
-    [SerializeField] private float pressureNow;
+    [SerializeField] private float co2;
+    [SerializeField] private bool alarmActive;
 
-    float seed;
-    string lastO2, lastFuel, lastTemp, lastPressure;
+    /// <summary>CO2 in the cabin right now (%).</summary>
+    public float Co2Percent => co2;
+    /// <summary>True from the moment CO2 reaches 'Alarm From'.</summary>
+    public bool AlarmActive => alarmActive;
+
+    private Look shown, from, target;
+    private float colourTime = 1f, alarmStart;
+    private int level = -1;
+    private string lastOxygen, lastCo2;
 
     void Start()
     {
-        seed = Random.value * 100f;
-        fuel = fuelStart;
-    }
-
-    // Smooth noise between -1 and 1: two slow waves mixed so it never looks like a regular pulse.
-    float Sway(float offset)
-    {
-        float t = Time.time * swaySpeed;
-        return (Mathf.PerlinNoise(seed + offset, t) - 0.5f) * 1.4f + (Mathf.PerlinNoise(seed + offset + 50f, t * 2.7f) - 0.5f) * 0.6f;
+        shown = from = target = normal;
+        Paint(oxygenGauge, normal);
+        Paint(co2Gauge, normal);
+        if (warningSign != null) warningSign.alpha = 0f;
     }
 
     void Update()
     {
-        float dt = Time.deltaTime;
-        bool started = routeMover == null || routeMover.enabled;
+        // The route only knows its length once it has started; until then: the values of the start.
         float length = routeMover != null ? routeMover.RouteLength : 0f;
-        float progress = length > 0f ? Mathf.Clamp01(routeMover.Distance / length) : 0f;
+        float distance = length > 0f ? routeMover.Distance : 0f;
+        float endAt = length > 0f ? Mathf.Max(2f, length - endValuesBeforeEnd) : alarmDistance + 1f;
+        float alarmAt = Mathf.Clamp(alarmDistance, 1f, endAt - 1f);
 
-        // Fuel: goes down along the route, a bit faster when pedalling hard, and sloshes a little.
-        if (started && shipSpeed != null && length > 0f)
-        {
-            float load = Mathf.Clamp01(shipSpeed.CurrentSpeed / Mathf.Max(0.01f, fullSpeed));
-            extraBurn += fuelExtraAtFullSpeed * load * Mathf.Max(0f, shipSpeed.CurrentSpeed) * dt / length;
-        }
-        float fuelTarget = Mathf.Lerp(fuelStart, fuelEnd, progress) - extraBurn;
-        fuel = Mathf.Lerp(fuel, Mathf.Max(0f, fuelTarget), 1f - Mathf.Exp(-dt / 0.5f));
-        float fuelShown = Mathf.Max(0f, fuel + Sway(31f) * fuelSway);
+        oxygen = Mathf.Lerp(oxygenStart, oxygenEnd, distance / endAt);
+        co2 = distance < alarmAt
+            ? Mathf.Lerp(co2Start, alarmFrom, distance / alarmAt)
+            : Mathf.Lerp(alarmFrom, co2End, Mathf.InverseLerp(alarmAt, endAt, distance));
 
-        oxygen = Mathf.Clamp(oxygenPercent + Sway(0f) * oxygenSway, 0f, 100f);
-        temperatureNow = outsideTemperature + Sway(13f) * temperatureDrift;
-        pressureNow = pressureKPa + Sway(7f) * pressureSway;
+        Show(oxygenGauge, oxygen, "0", ref lastOxygen);
+        Show(co2Gauge, co2, "0.0", ref lastCo2);
 
-        Show(oxygenText, Mathf.RoundToInt(oxygen).ToString(CultureInfo.InvariantCulture), percentSuffix, ref lastO2);
-        Show(fuelText, Mathf.RoundToInt(fuelShown).ToString(CultureInfo.InvariantCulture), percentSuffix, ref lastFuel);
-        Show(temperatureText, Mathf.RoundToInt(temperatureNow).ToString(CultureInfo.InvariantCulture), temperatureSuffix, ref lastTemp);
-        Show(pressureText, Mathf.RoundToInt(pressureNow).ToString(CultureInfo.InvariantCulture), pressureSuffix, ref lastPressure);
+        // Compare what you read on the screen, so "5.0%" is never still blue.
+        float read = Mathf.Round(co2 * 10f) / 10f;
+        SetLevel(read >= redFrom ? 2 : read >= orangeFrom ? 1 : 0);
+        FadeColour();
 
-        SetRing(oxygenEmpty, oxygen / 100f);
-        SetRing(fuelEmpty, fuelShown / 100f);
-        SetRing(temperatureEmpty, Mathf.InverseLerp(tempRingMin, tempRingMax, temperatureNow));
-        SetRing(pressureEmpty, Mathf.InverseLerp(pressureRingMin, pressureRingMax, pressureNow));
+        if (warningSign != null)
+            warningSign.alpha = Mathf.MoveTowards(warningSign.alpha, level == 2 ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, colourFade));
+
+        bool alarm = read >= alarmFrom;
+        if (alarm && !alarmActive) alarmStart = Time.time;
+        alarmActive = alarm;
+        if (co2Group != null) co2Group.alpha = alarm ? Blink((Time.time - alarmStart) / Mathf.Max(0.35f, blinkPeriod)) : 1f;
     }
 
-    static void SetRing(Image empty, float full)
+    // On during the beeps, then softly down until the next ones.
+    private float Blink(float periods)
     {
-        if (empty != null) empty.fillAmount = 1f - Mathf.Clamp01(full);
+        float t = Mathf.Repeat(periods, 1f);
+        float on = periods < 1f && t < 0.5f ? 1f : Mathf.SmoothStep(0f, 1f, t / 0.1f);
+        float off = Mathf.SmoothStep(0f, 1f, (t - 0.45f) / 0.2f);
+        return Mathf.Lerp(blinkLow, 1f, on * (1f - off));
     }
 
-    static void Show(TMP_Text label, string text, string suffix, ref string last)
+    private void SetLevel(int now)
     {
-        if (label == null || text == last) return;
-        label.text = text + suffix;
+        if (now == level) return;
+        from = shown;
+        target = now == 2 ? red : now == 1 ? orange : normal;
+        colourTime = level < 0 ? 1f : 0f;
+        level = now;
+        if (colourTime >= 1f) { shown = target; Paint(co2Gauge, shown); }
+    }
+
+    private void FadeColour()
+    {
+        if (colourTime >= 1f) return;
+        colourTime = Mathf.Min(1f, colourTime + Time.deltaTime / Mathf.Max(0.01f, colourFade));
+        float k = Mathf.SmoothStep(0f, 1f, colourTime);
+        shown.fill = Color.Lerp(from.fill, target.fill, k);
+        shown.text = Color.Lerp(from.text, target.text, k);
+        shown.empty = Color.Lerp(from.empty, target.empty, k);
+        shown.outline = Color.Lerp(from.outline, target.outline, k);
+        shown.glow = Color.Lerp(from.glow, target.glow, k);
+        Paint(co2Gauge, shown);
+    }
+
+    private static void Paint(Gauge gauge, Look look)
+    {
+        Tint(gauge.fill, look.fill);
+        Tint(gauge.glow, look.glow);
+        Tint(gauge.empty, look.empty);
+        Tint(gauge.outline, look.outline);
+        Tint(gauge.value, look.text);
+        if (gauge.value != null && Application.isPlaying) // the soft glow around the numbers
+            gauge.value.fontMaterial.SetColor(ShaderUtilities.ID_UnderlayColor, look.glow);
+        Tint(gauge.label, look.text);
+        Tint(gauge.labelGlow, look.glow);
+    }
+
+    private static void Tint(Graphic graphic, Color colour)
+    {
+        if (graphic != null) graphic.color = colour;
+    }
+
+    private static void Show(Gauge gauge, float percent, string format, ref string last)
+    {
+        if (gauge.fill != null) gauge.fill.fillAmount = percent / 100f;
+        string text = percent.ToString(format, CultureInfo.InvariantCulture) + "%";
+        if (gauge.value == null || text == last) return;
+        gauge.value.text = text;
         last = text;
     }
 }
