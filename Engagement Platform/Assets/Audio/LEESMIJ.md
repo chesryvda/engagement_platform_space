@@ -41,7 +41,7 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 | `A_EngineRumbleSubLoop.wav` | 6.0s | mono | ja | Sub-bas gerommel. Volume omhoog bij hoge snelheid (voelbaar op de fiets). |
 | `A_EngineLimiterLoop.wav` | 6.0s | mono | ja | Stabiele zoemtoon bij maximumsnelheid (begrenzer). |
 | `A_EngineStartup.wav` | 3.9s | mono |  | Motor start op wanneer de bezoeker begint te trappen. |
-| `A_EngineSpooldown.wav` | 3.2s | mono |  | Motor valt stil wanneer de bezoeker stopt met trappen. |
+| `A_EngineSpooldown.wav` | 3.0s | mono |  | Motor bolt uit (bij het begin van elke vertraagzone en bij aankomst op de Maan). Duidelijk dalende toon (~140 → 45 Hz) en luider, zodat je ook op een koptelefoon hoort dat het schip vertraagt; de eerste versie zat bijna volledig in de subbas (54 → 30 Hz). |
 
 ### 00_General/Space
 
