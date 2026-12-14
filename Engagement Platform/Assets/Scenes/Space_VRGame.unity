@@ -137677,7 +137677,7 @@ MonoBehaviour:
   forwardReference: {fileID: 2145591831}
   localForward: {x: 0, y: 0, z: -1}
   pedalSpeed: 60
-  acceleration: 120
+  acceleration: 300
   deceleration: 90
 --- !u!114 &1037567014
 MonoBehaviour:
@@ -166422,9 +166422,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Cadence
   bikeInput: {fileID: 1254539346}
+  bikeWindowSeconds: 1
   windowSeconds: 3
-  smoothing: 4
   keyboardPressesPerRevolution: 3
+  smoothing: 4
+  riseSmoothing: 15
   rawRpm: 0
   rpm: 0
 --- !u!114 &1254539346
