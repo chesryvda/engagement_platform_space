@@ -150,9 +150,9 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 | `A_S6WhiteoutShimmer.wav` | 7.0s | stereo |  | Heldere, luchtige shimmer die met de fade naar wit oplost. Niet meer gebruikt (zelfde reden als het sonic logo). |
 | `A_S6SonicLogo.wav` | 5.0s | stereo |  | Rustig 'sonic logo' bij het verschijnen van het Technopolis-logo. Niet meer gebruikt: het einde is nu flauwvallen door te veel CO₂. |
 | `A_S6MusicFinale.wav` | 21.5s | stereo |  | Episch einde: muziek bouwt op en lost op in een groot C-akkoord (~21s, geen loop). Starten rond 1:43. Niet meer gebruikt (zelfde reden). |
-| `A_S6Co2AlarmLoop.wav` | 1.0s | mono | ja | Alarm bij te veel CO₂: dubbele piep, precies 1 s lang zodat hij gelijk loopt met het pinken van de CO₂-meter (8%). Wordt doffer en zachter terwijl de ogen dichtvallen (Co2Alarm). |
-| `A_S6HeavyBreathLoop.wav` | 6.4s | mono | ja | Zware ademhaling van de astronaut in de helm, zodra het schip weer op snelheid is na de asteroïden, tot de ogen dicht zijn (Co2Alarm). |
-| `A_S6HeartbeatLoop.wav` | 0.8s | mono | ja | Bonkende hartslag (één slag, 80 per minuut), vanaf 7,7% CO₂. Gaat sneller richting het alarm en trager bij het flauwvallen (Co2Alarm). |
+| `A_S6Co2AlarmLoop.wav` | 1.0s | mono | ja | Alarm bij te weinig O₂ en te veel CO₂, vlak na de inslag van het eerste steentje op de ruit: dubbele piep, precies 1 s lang zodat hij gelijk loopt met het pinken van de CO₂-meter. Wordt doffer en zachter terwijl de ogen dichtvallen (Co2Alarm). |
+| `A_S6HeavyBreathLoop.wav` | 6.4s | mono | ja | Zware ademhaling van de astronaut in de helm, vanaf de inslag van het eerste steentje op de ruit, tot de ogen dicht zijn (Co2Alarm). |
+| `A_S6HeartbeatLoop.wav` | 0.8s | mono | ja | Bonkende hartslag (één slag, 80 per minuut), vanaf het versnellen in de asteroïden. Gaat eerst sneller en dan trager bij het flauwvallen (Co2Alarm). |
 
 ## Wat ontbreekt / later te vervangen
 

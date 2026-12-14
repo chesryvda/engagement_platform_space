@@ -153,6 +153,11 @@ public class AsteroidCollision : MonoBehaviour
         public Vector3 localPos, localVel; // while flying at the windscreen: position and speed in the ship's own space
     }
 
+    /// <summary>Have the two asteroids hit each other?</summary>
+    public bool Bumped => phase == Phase.Bounced;
+    /// <summary>How many stones have hit (and cracked) the windscreen so far.</summary>
+    public int GlassHits => glassHits;
+
     private Rock top, bottom;
     private readonly List<Chunk> chunks = new List<Chunk>();
     private ParticleSystem gravel, dust;

@@ -1,11 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// The sound of too much CO2 in the cabin, the reason the astronaut passes out at the end.
-/// - From "Heart From" % you hear the heart pounding, louder and faster towards the alarm.
-/// - Once the ship has left the asteroids (the slow zone is over and it is back at full speed), the astronaut
-///   starts to breathe heavily in the helmet.
-/// - From 8 % (TelemetryScreen.AlarmActive) a double beep sounds every second, together with the blinking gauge.
+/// The sound of bad air in the cabin (too little oxygen, too much CO2), the reason the astronaut passes out at the end.
 /// - While the eyes fall shut (FallAsleepOutro) everything sounds duller and further away, like losing consciousness.
 ///   The heart slows down and is the last thing you hear; once everything is black it is silent.
 /// - If FallAsleepOutro has a yawn, the breathing pauses for it.
@@ -27,16 +23,15 @@ public class Co2Alarm : MonoBehaviour
     [Header("Breathing")]
     public AudioClip breathingLoop;
     [Range(0f, 1f)] public float breathingVolume = 0.85f;
-    [Tooltip("Seconds the breathing takes to fade in, from the moment the ship has sped up again after the asteroids.")]
+    [Tooltip("Seconds the breathing takes to fade in, from the moment the alarm starts.")]
     public float breathingFadeIn = 0.8f;
 
     [Header("Heartbeat")]
     [Tooltip("One heartbeat (lub-dub) as a loop.")]
     public AudioClip heartLoop;
     [Range(0f, 1f)] public float heartVolume = 0.6f;
-    [Tooltip("CO2 (%) from which you start to hear the heart. It is at full volume when the alarm starts.")]
-    [UnityEngine.Serialization.FormerlySerializedAs("breathingFrom")]
-    public float heartFrom = 7.7f;
+    [Tooltip("Seconds the heart takes to fade in, from the moment the ship speeds up again.")]
+    public float heartFadeIn = 1f;
     [Tooltip("Speed of the heart (1 = as recorded, 80 beats per minute): at the start, during the alarm, and just before you are gone.")]
     public float heartCalm = 1f, heartPounding = 1.4f, heartFading = 0.75f;
 
@@ -46,7 +41,7 @@ public class Co2Alarm : MonoBehaviour
 
     private ExperienceAudio.Voice alarm, breathing, heart;
     private AudioLowPassFilter alarmFilter, breathingFilter;
-    private float breathingSince;
+    private float breathingSince, heartSince;
     private bool done;
 
     void LateUpdate()
@@ -65,14 +60,17 @@ public class Co2Alarm : MonoBehaviour
             return;
         }
 
-        bool leftAsteroids = telemetry.AlarmActive && (telemetry.focusStops == null || !telemetry.focusStops.InStop);
-        if (breathing == null && breathingLoop != null && leftAsteroids)
+        bool speedingUp = telemetry.AlarmActive && (telemetry.focusStops == null || !telemetry.focusStops.SlowingOrGliding);
+        if (breathing == null && breathingLoop != null && telemetry.AlarmActive)
         {
             breathingSince = Time.time;
             breathing = Begin(audioSystem, breathingLoop, 0f, out breathingFilter);
         }
-        if (heart == null && heartLoop != null && telemetry.Co2Percent >= heartFrom)
-            heart = audioSystem.Loop(heartLoop, AudioCategory.Effects, 0f);
+        if (heart == null && heartLoop != null && speedingUp)
+        {
+            heartSince = Time.time;
+            heart = audioSystem.Loop(heartLoop, AudioCategory.Effects, 0f, null, false, 5f, 100f, heartCalm);
+        }
         if (alarm == null && alarmLoop != null && telemetry.AlarmActive)
             alarm = Begin(audioSystem, alarmLoop, alarmVolume, out alarmFilter);
 
@@ -86,14 +84,13 @@ public class Co2Alarm : MonoBehaviour
             if (quietMusic) audioSystem.SetLisaSpeaking(true);
             alarmFilter.cutoffFrequency = cutoff;
         }
-        float effort = Mathf.InverseLerp(heartFrom, telemetry.alarmFrom, telemetry.Co2Percent);
         if (heart != null && heart.IsAlive)
         {
             // Stays longer than the rest: it only fades in the last part.
             float last = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 1f, asleep));
-            heart.FadeTo(heartVolume * Mathf.Lerp(0.3f, 1f, effort) * last, 0.4f);
-            float speed = Mathf.Lerp(Mathf.Lerp(heartCalm, heartPounding, effort), heartFading, asleep);
-            heart.Source.pitch = Mathf.MoveTowards(heart.Source.pitch, speed, 0.25f * Time.deltaTime);
+            float fadeIn = Mathf.SmoothStep(0f, 1f, (Time.time - heartSince) / Mathf.Max(0.01f, heartFadeIn));
+            heart.FadeTo(heartVolume * fadeIn * last, 0.2f);
+            heart.Source.pitch = Mathf.MoveTowards(heart.Source.pitch, Mathf.Lerp(heartPounding, heartFading, asleep), 0.2f * Time.deltaTime);
         }
         if (breathing != null && breathing.IsAlive)
         {

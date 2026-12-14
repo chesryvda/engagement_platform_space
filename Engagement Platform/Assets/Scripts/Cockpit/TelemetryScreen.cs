@@ -5,11 +5,12 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Left cockpit screen: the air in the cabin. Two rings, oxygen and CO2, no words, so it works in every language.
-/// Both values follow how far the ship is along the route (not the clock), so every ride tells the same story:
-/// - Oxygen slowly drops from 90 to 87 %.
-/// - CO2 climbs from 0.5 % to 8 %, reached at the moment the ship speeds up again between the asteroids (the end of
-///   that slow zone, whatever the speed of the player), and then on to 8.2 %.
-/// - The CO2 ring is cyan at first, orange from 5 %, red with a warning sign from 7 %, and blinks from 8 %.
+/// - During the ride both follow how far the ship is along the route: oxygen slowly drops from 90 % and CO2 slowly
+///   climbs to 3 % at the asteroids.
+/// - When the two asteroids collide the astronaut gets stressed and breathes faster, so CO2 climbs to 5 %.
+/// - When the first stone hits the windscreen, CO2 shoots up to 8.2 % and oxygen drops by 2 % every second: the
+///   astronaut gets hypoxia (too little oxygen), the reason the eyes fall shut at the end. The alarm goes off.
+/// - The CO2 ring is cyan at first, orange from 5 %, red with a warning sign from 7 %, and blinks during the alarm.
 /// The blinking starts together with the alarm sound (Co2Alarm reads AlarmActive and Co2Percent), and is calm on
 /// purpose: once per second, well below the 3 flashes per second that can be a problem for sensitive people.
 /// </summary>
@@ -36,13 +37,19 @@ public class TelemetryScreen : MonoBehaviour
 
     [Header("Source")]
     public RouteMover routeMover;
-    [Tooltip("Tells when the ship speeds up again after the asteroids: that starts the alarm.")]
+    [Tooltip("Tells when the asteroids collide and when the first stone hits the windscreen.")]
+    public AsteroidCollision collision;
+    [Tooltip("Only for Co2Alarm: tells when the ship speeds up again after the asteroids.")]
     public FocusStops focusStops;
 
     [Header("Oxygen")]
     public Gauge oxygenGauge = new Gauge();
-    [Tooltip("Oxygen at the start and at the end of the ride (%).")]
+    [Tooltip("Oxygen at the start of the ride, and what it would be at the end without the collision (%).")]
     public float oxygenStart = 90f, oxygenEnd = 87f;
+    [Tooltip("How much oxygen is lost every second after a stone has hit the windscreen (%).")]
+    public float oxygenLossPerSecond = 2f;
+    [Tooltip("Oxygen never drops below this (%).")]
+    public float oxygenLowest = 40f;
 
     [Header("CO2")]
     public Gauge co2Gauge = new Gauge();
@@ -50,14 +57,22 @@ public class TelemetryScreen : MonoBehaviour
     public CanvasGroup co2Group;
     [Tooltip("Warning sign (with its glow), shown while CO2 is red.")]
     public CanvasGroup warningSign;
-    [Tooltip("CO2 at the start and at the end of the ride (%).")]
-    public float co2Start = 0.5f, co2End = 8.2f;
-    [Tooltip("From these values (%) the gauge turns orange, turns red, and starts to blink (with the alarm).")]
-    public float orangeFrom = 5f, redFrom = 7f, alarmFrom = 8f;
+    [Tooltip("CO2 (%) at the start of the ride, and when the ship arrives at the asteroids.")]
+    public float co2Start = 0.5f, co2AtAsteroids = 3f;
+    [Tooltip("CO2 (%) it climbs to between the collision and the first stone hitting the windscreen (stress), and after that hit.")]
+    public float co2AfterCollision = 5f, co2End = 8.2f;
+    [Tooltip("Seconds CO2 takes to climb after the collision (a stone needs about 4 seconds to reach the windscreen), and after the hit.")]
+    public float stressRiseTime = 3.7f, hitRiseTime = 1.5f;
+    [Tooltip("From these values (%) the gauge turns orange and red.")]
+    public float orangeFrom = 5f, redFrom = 7f;
+    [Tooltip("Seconds between the first stone hitting the windscreen and the alarm, so you hear the hit first.")]
+    public float alarmDelay = 0.5f;
 
     [Header("Where on the route (metres)")]
-    [Tooltip("About where the ship speeds up again between the asteroids. The exact moment comes from FocusStops; CO2 waits just below 'Alarm From' until then.")]
-    public float alarmDistance = 2409f;
+    [Tooltip("Here the ship arrives at the asteroids (same as the segment in RouteMover).")]
+    public float asteroidDistance = 2333f;
+    [Tooltip("The alarm goes off here anyway, in case the collision was skipped.")]
+    public float latestAlarmDistance = 2450f;
     [Tooltip("The end values are reached this many metres before the end of the route, so you still see them before your eyes close.")]
     public float endValuesBeforeEnd = 100f;
 
@@ -93,11 +108,11 @@ public class TelemetryScreen : MonoBehaviour
 
     /// <summary>CO2 in the cabin right now (%).</summary>
     public float Co2Percent => co2;
-    /// <summary>True from the moment CO2 reaches 'Alarm From'.</summary>
+    /// <summary>True from just after the first stone has hit the windscreen.</summary>
     public bool AlarmActive => alarmActive;
 
     private Look shown, from, target;
-    private float colourTime = 1f, alarmStart, alarmAt = -1f;
+    private float colourTime = 1f, alarmStart, hitTime = -1f, oxygenAtHit;
     private int level = -1;
     private string lastOxygen, lastCo2;
 
@@ -114,12 +129,27 @@ public class TelemetryScreen : MonoBehaviour
         // The route only knows its length once it has started; until then: the values of the start.
         float length = routeMover != null ? routeMover.RouteLength : 0f;
         float distance = length > 0f ? routeMover.Distance : 0f;
-        float endAt = length > 0f ? Mathf.Max(2f, length - endValuesBeforeEnd) : alarmDistance + 1f;
-        oxygen = Mathf.Lerp(oxygenStart, oxygenEnd, distance / endAt);
-        UpdateAlarmPoint(distance);
-        co2 = alarmAt < 0f
-            ? Mathf.Min(Mathf.Lerp(co2Start, alarmFrom, distance / Mathf.Max(1f, alarmDistance)), alarmFrom - 0.1f)
-            : Mathf.Lerp(alarmFrom, co2End, Mathf.InverseLerp(alarmAt, endAt, distance));
+        float endAt = length > 0f ? Mathf.Max(2f, length - endValuesBeforeEnd) : latestAlarmDistance;
+        bool skipped = distance > latestAlarmDistance;
+        if (hitTime < 0f && (skipped || (collision != null && collision.GlassHits > 0)))
+        {
+            hitTime = Time.time;
+            oxygenAtHit = oxygen;
+        }
+
+        if (hitTime < 0f)
+        {
+            oxygen = Mathf.Lerp(oxygenStart, oxygenEnd, distance / endAt);
+            if (collision != null && collision.Bumped)
+                co2 = Climb(co2, co2AtAsteroids, co2AfterCollision, stressRiseTime);
+            else
+                co2 = Mathf.Lerp(co2Start, co2AtAsteroids, distance / Mathf.Max(1f, asteroidDistance));
+        }
+        else
+        {
+            oxygen = Mathf.Max(Mathf.Min(oxygenLowest, oxygenAtHit), oxygenAtHit - (Time.time - hitTime) * oxygenLossPerSecond);
+            co2 = Climb(co2, co2AfterCollision, co2End, hitRiseTime);
+        }
 
         Show(oxygenGauge, oxygen, "0", ref lastOxygen);
         Show(co2Gauge, co2, "0.0", ref lastCo2);
@@ -132,20 +162,16 @@ public class TelemetryScreen : MonoBehaviour
         if (warningSign != null)
             warningSign.alpha = Mathf.MoveTowards(warningSign.alpha, level == 2 ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, colourFade));
 
-        bool alarm = read >= alarmFrom;
+        bool alarm = hitTime >= 0f && Time.time - hitTime >= alarmDelay;
         if (alarm && !alarmActive) alarmStart = Time.time;
         alarmActive = alarm;
         if (co2Group != null) co2Group.alpha = alarm ? Blink((Time.time - alarmStart) / Mathf.Max(0.35f, blinkPeriod)) : 1f;
     }
 
-    // The alarm goes off when the ship speeds up again after the asteroids. Without that stop (or after a jump
-    // past it) it goes off a little further on the route anyway.
-    private void UpdateAlarmPoint(float distance)
+    // Moves steadily to a value, at the speed that covers from..to in "seconds".
+    private static float Climb(float now, float from, float to, float seconds)
     {
-        if (distance < alarmDistance - 120f) { alarmAt = -1f; return; } // not there yet, or jumped back
-        if (alarmAt >= 0f) return;
-        bool speedingUp = focusStops != null && focusStops.InStop && !focusStops.SlowingOrGliding;
-        if (speedingUp || distance > alarmDistance + 40f) alarmAt = distance;
+        return Mathf.MoveTowards(now, to, Mathf.Abs(to - from) / Mathf.Max(0.1f, seconds) * Time.deltaTime);
     }
 
     // On during the beeps, then softly down until the next ones.

@@ -142808,6 +142808,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TelemetryScreen
   routeMover: {fileID: 1254539343}
+  collision: {fileID: 1976426661}
   focusStops: {fileID: 1254539348}
   oxygenGauge:
     fill: {fileID: 823474238}
@@ -142819,6 +142820,8 @@ MonoBehaviour:
     labelGlow: {fileID: 804403971}
   oxygenStart: 90
   oxygenEnd: 87
+  oxygenLossPerSecond: 2
+  oxygenLowest: 40
   co2Gauge:
     fill: {fileID: 21312780}
     glow: {fileID: 1419371975}
@@ -142830,11 +142833,16 @@ MonoBehaviour:
   co2Group: {fileID: 2094819131}
   warningSign: {fileID: 56697847}
   co2Start: 0.5
+  co2AtAsteroids: 3
+  co2AfterCollision: 5
   co2End: 8.2
+  stressRiseTime: 3.7
+  hitRiseTime: 1.5
   orangeFrom: 5
   redFrom: 7
-  alarmFrom: 8
-  alarmDistance: 2409
+  alarmDelay: 0.5
+  asteroidDistance: 2333
+  latestAlarmDistance: 2450
   endValuesBeforeEnd: 100
   normal:
     fill: {r: 0.8156863, g: 0.9882353, b: 0.9843137, a: 1}
@@ -257090,7 +257098,7 @@ MonoBehaviour:
   breathingFadeIn: 0.8
   heartLoop: {fileID: 8300000, guid: 5c9b8e7aa434c44aabe8f256572ec139, type: 3}
   heartVolume: 0.6
-  heartFrom: 7.7
+  heartFadeIn: 1
   heartCalm: 1
   heartPounding: 1.4
   heartFading: 0.75
