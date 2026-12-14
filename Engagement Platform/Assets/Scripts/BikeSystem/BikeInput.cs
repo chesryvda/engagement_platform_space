@@ -52,6 +52,8 @@ public class BikeInput : MonoBehaviour
     public bool BikeConnected => bikeConnected;
     public string Status => status;
     public int TotalPulses => Volatile.Read(ref bikePulses);
+    // Elke duw op SPATIE apart, zodat Cadence fiets en toetsenbord los kan meten.
+    public int TotalKeyboardPresses => totalKeyboardPresses;
     public long TotalBytes => Interlocked.Read(ref bytesReceived);
     public int TotalLines => Volatile.Read(ref linesReceived);
     public float ExternalRpm { get { lock (rawLock) return externalRpm; } }
@@ -76,6 +78,7 @@ public class BikeInput : MonoBehaviour
     private int pulseRemainder;
     private float rpmRevolutionAccumulator; // RPM-modus: omwentelingen opbouwen uit de RPM
     private int keyboardRevolutions;
+    private int totalKeyboardPresses;
 
     private static readonly Regex NumberPattern = new Regex(@"-?\d+(?:[.,]\d+)?", RegexOptions.Compiled);
 
@@ -250,7 +253,10 @@ public class BikeInput : MonoBehaviour
     {
         // Nep-input: 1 duw op spatie = 1 omwenteling
         if (SpacePressedThisFrame())
+        {
             keyboardRevolutions++;
+            totalKeyboardPresses++;
+        }
 
         int bikeRevolutionsThisFrame = 0;
 
