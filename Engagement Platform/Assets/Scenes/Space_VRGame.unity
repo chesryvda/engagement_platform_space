@@ -231081,6 +231081,12 @@ MonoBehaviour:
   logoFadeTime: 1.5
   logoDistance: 2.5
   logoWidth: 1.6
+  sleepSound: {fileID: 8300000, guid: e1057fa91986e4270b696c112ec8cb0b, type: 3}
+  sleepSoundVolume: 1
+  sleepSoundDelay: 0.2
+  quietOthers: 1
+  engineDuring: 0.3
+  fadeBack: 1
   openAmount: 1
   blurAmount: 0
   logoAmount: 0
@@ -251327,6 +251333,12 @@ MonoBehaviour:
     closing: 0
     shut: 0
   sharpenTime: 0.9
+  wakeSound: {fileID: 8300000, guid: e1057fa91986e4270b696c112ec8cb0b, type: 3}
+  wakeSoundVolume: 1
+  wakeSoundDelay: 0.2
+  quietOthers: 1
+  engineDuring: 0.3
+  fadeBack: 1
   openAmount: 0
   blurAmount: 0
   playing: 0

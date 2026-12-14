@@ -80,6 +80,8 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 | `A_S1MissionControlRadioLoop.wav` | 12.0s | stereo | ja | Zwak, onverstaanbaar radioverkeer/ruis 'van de aarde'. Heel stil onder de mix leggen. Loop. |
 | `A_S1EngineIdleLoop.wav` | 4.0s | mono | ja | Stationair pruttelende motor wanneer de bezoeker stilstaat (aanmoediging om te trappen). Loop. |
 
+| `A_S1AstronautYawn.wav` | 2.8s | mono |  | Geeuw van de astronaut in twee stukjes (een grote geeuw en daarna een kleiner 'ahhh'), bij het wakker worden (begin van de rit). Speelt in de game: plat (2D), 0,2 s na de eerste trap (WakeUpIntro) en opnieuw bij het inslapen op het einde (FallAsleepOutro). **Extern, CC-BY 3.0, naamsvermelding verplicht**, zie *Externe geluiden*. |
+
 ### Scene2_Satellite
 
 | Bestand | Duur | Kanalen | Loop | Gebruik |
@@ -166,7 +168,9 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 | `Scene3_SpaceDebris/A_S3TeddyWindowThump_Loud.wav` | bewerkte versie van `window_thump.wav` (luider: compressie en zachte saturatie, ca. +9 dB gemiddeld) | BristolStories (bewerkt) | CC BY-NC 4.0 | idem |
 | `Scene5_Asteroids/A_S5AsteroidCollision.wav` | eerste inslag (0:00–0:03) uit `asteroids-hitting-ship` (Pixabay #63554, geüpload door freesound_community), mono, uitgefade | freesound_community (bewerkt) | Pixabay Content License (controleer op de Pixabay-pagina) | https://pixabay.com/ (zoek "asteroids hitting ship") |
 | `Scene5_Asteroids/A_S5GlassCrack.wav` | mix van `bfh1_hit_02.ogg` (lage bons) en `bfh1_glass_hit_01.ogg` (zacht, glas) uit het pakket "75 CC0 breaking / falling / hit sfx", plus een klein zelfgemaakt kraakje, zachte laagdoorlaat | rubberduck (bewerkt) | CC0 (publiek domein) | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
+| `Scene1_AboveEarth/A_S1AstronautYawn.wav` | `Yawn.wav` ("A simple yawn.", OpenGameArt), mono, stilte vooraan weggeknipt, luider gemaakt (zachte compressie/saturatie, ca. +8 dB gemiddeld, piek −1 dB), zacht uitgefade; daarna een kort, zachter tweede stukje ('ahhh') uit het midden van dezelfde opname | spookymodem (bewerkt) | Creative Commons Attribution 3.0 (CC-BY 3.0) | https://opengameart.org/node/29193 |
 
+- **Naamsvermelding verplicht** voor de geeuw, bv. in de credits: "Yawn by spookymodem – https://opengameart.org/node/29193 – License: CC-BY 3.0".
 - `A_S5GlassCrack.wav` (CC0, rubberduck) mag je vrij gebruiken, ook commercieel; naamsvermelding is niet nodig.
 - `A_S5AsteroidCollision.wav` komt van Pixabay (freesound_community). De Pixabay-licentie laat gebruik in projecten toe zonder naamsvermelding; controleer de voorwaarden op de pagina van het geluid.
 - **Naamsvermelding verplicht** voor de teddybeer-bons, bv. in de credits: "window_thump.wav by BristolStories – https://freesound.org/s/46136/ – License: Attribution NonCommercial 4.0".
