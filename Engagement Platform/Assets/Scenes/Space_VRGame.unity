@@ -142808,6 +142808,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TelemetryScreen
   routeMover: {fileID: 1254539343}
+  focusStops: {fileID: 1254539348}
   oxygenGauge:
     fill: {fileID: 823474238}
     glow: {fileID: 2007890513}
@@ -142833,7 +142834,7 @@ MonoBehaviour:
   orangeFrom: 5
   redFrom: 7
   alarmFrom: 8
-  alarmDistance: 2550
+  alarmDistance: 2409
   endValuesBeforeEnd: 100
   normal:
     fill: {r: 0.8156863, g: 0.9882353, b: 0.9843137, a: 1}
@@ -256922,13 +256923,13 @@ MonoBehaviour:
     angle: {x: -180, y: 180}
     flybyHalfLength: 30
     hearingRange: 12
-  riser: {fileID: 8300000, guid: 6044d6a0a294b43af9a6ba8703ebc64a, type: 3}
-  moonBoom: {fileID: 8300000, guid: 81ea9d572a3e1483da9e7c02fcaf8c27, type: 3}
+  riser: {fileID: 0}
+  moonBoom: {fileID: 0}
   endLevel: 0.7
   engineSpooldownLead: 4
   engineAudio: {fileID: 1912341106}
   endFade: {fileID: 1254539349}
-  whiteoutShimmer: {fileID: 8300000, guid: b0044fa3254854a26b421bebfda2cbfd, type: 3}
+  whiteoutShimmer: {fileID: 0}
   sonicLogo: {fileID: 0}
   lisaRadioOn: {fileID: 8300000, guid: 4875c153e98f546f287d5ebe9fb3ebf7, type: 3}
   lisaRadioOff: {fileID: 8300000, guid: ebffd4a166d844dcd874b3dbabdad7b1, type: 3}
@@ -257083,9 +257084,16 @@ MonoBehaviour:
   outro: {fileID: 1763759000}
   alarmLoop: {fileID: 8300000, guid: a991454a3a5f1471bab671f0380341f3, type: 3}
   alarmVolume: 0.4
+  quietMusic: 1
   breathingLoop: {fileID: 8300000, guid: 5be5578b97154472389d21b428ad4c44, type: 3}
-  breathingVolume: 0.6
-  breathingFrom: 7.7
+  breathingVolume: 0.85
+  breathingFadeIn: 0.8
+  heartLoop: {fileID: 8300000, guid: 5c9b8e7aa434c44aabe8f256572ec139, type: 3}
+  heartVolume: 0.6
+  heartFrom: 7.7
+  heartCalm: 1
+  heartPounding: 1.4
+  heartFading: 0.75
   dullestCutoff: 350
 --- !u!1001 &1912902788
 PrefabInstance:

@@ -144,14 +144,15 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 
 | Bestand | Duur | Kanalen | Loop | Gebruik |
 |---|---|---|---|---|
-| `A_S6Riser.wav` | 8.0s | stereo |  | Stijgende 'riser' terwijl het schip versnelt naar de maan (8s, eindigt abrupt op de piek: start A_S6MoonBoom op het einde). |
+| `A_S6Riser.wav` | 8.0s | stereo |  | Stijgende 'riser' terwijl het schip versnelt naar de maan (8s, eindigt abrupt op de piek: start A_S6MoonBoom op het einde). Niet meer gebruikt (zelfde reden als het sonic logo). |
 | `A_S6SpeedometerAccel.wav` | 6.7s | mono |  | Snelheidsmeter-tikjes die steeds sneller gaan (6s). |
-| `A_S6MoonBoom.wav` | 10.2s | stereo |  | Diepe, warme 'boem' + akkoord wanneer de maan het beeld vult. |
-| `A_S6WhiteoutShimmer.wav` | 7.0s | stereo |  | Heldere, luchtige shimmer die met de fade naar wit oplost. |
+| `A_S6MoonBoom.wav` | 10.2s | stereo |  | Diepe, warme 'boem' + akkoord wanneer de maan het beeld vult. Niet meer gebruikt (zelfde reden als het sonic logo). |
+| `A_S6WhiteoutShimmer.wav` | 7.0s | stereo |  | Heldere, luchtige shimmer die met de fade naar wit oplost. Niet meer gebruikt (zelfde reden als het sonic logo). |
 | `A_S6SonicLogo.wav` | 5.0s | stereo |  | Rustig 'sonic logo' bij het verschijnen van het Technopolis-logo. Niet meer gebruikt: het einde is nu flauwvallen door te veel CO₂. |
 | `A_S6MusicFinale.wav` | 21.5s | stereo |  | Episch einde: muziek bouwt op en lost op in een groot C-akkoord (~21s, geen loop). Starten rond 1:43. Niet meer gebruikt (zelfde reden). |
 | `A_S6Co2AlarmLoop.wav` | 1.0s | mono | ja | Alarm bij te veel CO₂: dubbele piep, precies 1 s lang zodat hij gelijk loopt met het pinken van de CO₂-meter (8%). Wordt doffer en zachter terwijl de ogen dichtvallen (Co2Alarm). |
-| `A_S6HeavyBreathLoop.wav` | 6.4s | mono | ja | Zware ademhaling van de astronaut in de helm, vanaf 7,7% CO₂, tot de ogen dicht zijn (Co2Alarm). |
+| `A_S6HeavyBreathLoop.wav` | 6.4s | mono | ja | Zware ademhaling van de astronaut in de helm, zodra het schip weer op snelheid is na de asteroïden, tot de ogen dicht zijn (Co2Alarm). |
+| `A_S6HeartbeatLoop.wav` | 0.8s | mono | ja | Bonkende hartslag (één slag, 80 per minuut), vanaf 7,7% CO₂. Gaat sneller richting het alarm en trager bij het flauwvallen (Co2Alarm). |
 
 ## Wat ontbreekt / later te vervangen
 

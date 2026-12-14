@@ -7,7 +7,8 @@ using UnityEngine.UI;
 /// Left cockpit screen: the air in the cabin. Two rings, oxygen and CO2, no words, so it works in every language.
 /// Both values follow how far the ship is along the route (not the clock), so every ride tells the same story:
 /// - Oxygen slowly drops from 90 to 87 %.
-/// - CO2 climbs from 0.5 % to 8 % at "Alarm Distance" (just after the asteroids) and then on to 8.2 %.
+/// - CO2 climbs from 0.5 % to 8 %, reached at the moment the ship speeds up again between the asteroids (the end of
+///   that slow zone, whatever the speed of the player), and then on to 8.2 %.
 /// - The CO2 ring is cyan at first, orange from 5 %, red with a warning sign from 7 %, and blinks from 8 %.
 /// The blinking starts together with the alarm sound (Co2Alarm reads AlarmActive and Co2Percent), and is calm on
 /// purpose: once per second, well below the 3 flashes per second that can be a problem for sensitive people.
@@ -35,6 +36,8 @@ public class TelemetryScreen : MonoBehaviour
 
     [Header("Source")]
     public RouteMover routeMover;
+    [Tooltip("Tells when the ship speeds up again after the asteroids: that starts the alarm.")]
+    public FocusStops focusStops;
 
     [Header("Oxygen")]
     public Gauge oxygenGauge = new Gauge();
@@ -53,8 +56,8 @@ public class TelemetryScreen : MonoBehaviour
     public float orangeFrom = 5f, redFrom = 7f, alarmFrom = 8f;
 
     [Header("Where on the route (metres)")]
-    [Tooltip("Here CO2 reaches 'Alarm From': just after the asteroids, a moment before the eyes get heavy.")]
-    public float alarmDistance = 2550f;
+    [Tooltip("About where the ship speeds up again between the asteroids. The exact moment comes from FocusStops; CO2 waits just below 'Alarm From' until then.")]
+    public float alarmDistance = 2409f;
     [Tooltip("The end values are reached this many metres before the end of the route, so you still see them before your eyes close.")]
     public float endValuesBeforeEnd = 100f;
 
@@ -94,7 +97,7 @@ public class TelemetryScreen : MonoBehaviour
     public bool AlarmActive => alarmActive;
 
     private Look shown, from, target;
-    private float colourTime = 1f, alarmStart;
+    private float colourTime = 1f, alarmStart, alarmAt = -1f;
     private int level = -1;
     private string lastOxygen, lastCo2;
 
@@ -112,11 +115,10 @@ public class TelemetryScreen : MonoBehaviour
         float length = routeMover != null ? routeMover.RouteLength : 0f;
         float distance = length > 0f ? routeMover.Distance : 0f;
         float endAt = length > 0f ? Mathf.Max(2f, length - endValuesBeforeEnd) : alarmDistance + 1f;
-        float alarmAt = Mathf.Clamp(alarmDistance, 1f, endAt - 1f);
-
         oxygen = Mathf.Lerp(oxygenStart, oxygenEnd, distance / endAt);
-        co2 = distance < alarmAt
-            ? Mathf.Lerp(co2Start, alarmFrom, distance / alarmAt)
+        UpdateAlarmPoint(distance);
+        co2 = alarmAt < 0f
+            ? Mathf.Min(Mathf.Lerp(co2Start, alarmFrom, distance / Mathf.Max(1f, alarmDistance)), alarmFrom - 0.1f)
             : Mathf.Lerp(alarmFrom, co2End, Mathf.InverseLerp(alarmAt, endAt, distance));
 
         Show(oxygenGauge, oxygen, "0", ref lastOxygen);
@@ -134,6 +136,16 @@ public class TelemetryScreen : MonoBehaviour
         if (alarm && !alarmActive) alarmStart = Time.time;
         alarmActive = alarm;
         if (co2Group != null) co2Group.alpha = alarm ? Blink((Time.time - alarmStart) / Mathf.Max(0.35f, blinkPeriod)) : 1f;
+    }
+
+    // The alarm goes off when the ship speeds up again after the asteroids. Without that stop (or after a jump
+    // past it) it goes off a little further on the route anyway.
+    private void UpdateAlarmPoint(float distance)
+    {
+        if (distance < alarmDistance - 120f) { alarmAt = -1f; return; } // not there yet, or jumped back
+        if (alarmAt >= 0f) return;
+        bool speedingUp = focusStops != null && focusStops.InStop && !focusStops.SlowingOrGliding;
+        if (speedingUp || distance > alarmDistance + 40f) alarmAt = distance;
     }
 
     // On during the beeps, then softly down until the next ones.
