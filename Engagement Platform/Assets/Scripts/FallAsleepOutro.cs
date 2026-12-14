@@ -54,6 +54,19 @@ public class FallAsleepOutro : MonoBehaviour
     [Tooltip("Width of the logo (metres). 1.6 m at 2.5 m is about a third of your view.")]
     public float logoWidth = 1.6f;
 
+    [Header("Sound")]
+    [Tooltip("Played once when falling asleep starts (a yawn), flat in both ears: your own yawn as the astronaut.")]
+    public AudioClip sleepSound;
+    [Range(0f, 1f)] public float sleepSoundVolume = 1f;
+    [Tooltip("Seconds after falling asleep starts that the sound starts.")]
+    public float sleepSoundDelay = 0.2f;
+    [Tooltip("While the yawn plays, make the rest quieter so the yawn is heard clearly: the engine and, through ExperienceAudio's own ducking, the music and ambience.")]
+    public bool quietOthers = true;
+    [Tooltip("Engine volume during the yawn, as a part of its normal volume.")]
+    [Range(0f, 1f)] public float engineDuring = 0.3f;
+    [Tooltip("Seconds the engine takes to come back to its normal volume after the yawn.")]
+    public float fadeBack = 1f;
+
     [Header("Live (read only)")]
     [SerializeField, Range(0f, 1f)] private float openAmount = 1f;
     [SerializeField, Range(0f, 1f)] private float blurAmount;
@@ -63,6 +76,8 @@ public class FallAsleepOutro : MonoBehaviour
     private Transform sphere, logoQuad;
     private Material blackMaterial, logoMat;
     private float time, closedAt;
+    private bool soundPlayed;
+    private float quietUntil = -1f, normalEngine = -1f;
     private Vector3 logoForward = Vector3.forward;
 
     void Start()
@@ -117,6 +132,15 @@ public class FallAsleepOutro : MonoBehaviour
         if (cam != null) sphere.position = cam.transform.position;
 
         time += Time.deltaTime;
+        if (!soundPlayed && time >= sleepSoundDelay)
+        {
+            soundPlayed = true;
+            if (sleepSound != null && ExperienceAudio.Instance != null)
+            {
+                ExperienceAudio.Instance.Play2D(sleepSound, AudioCategory.Effects, sleepSoundVolume);
+                if (quietOthers) Quiet(sleepSound.length);
+            }
+        }
         bool shutForGood = closed;
         if (!closed)
         {
@@ -202,6 +226,36 @@ public class FallAsleepOutro : MonoBehaviour
         logoAmount = Mathf.Clamp01(a);
         logoMat.SetColor("_Color", new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, logoAmount)));
         logoQuad.gameObject.SetActive(logoAmount > 0.001f);
+    }
+
+    // Turns the engine down and ducks the music and ambience for "seconds" (only the volume levels, nothing else).
+    private void Quiet(float seconds)
+    {
+        var audio = ExperienceAudio.Instance;
+        normalEngine = audio.engine;
+        audio.engine = normalEngine * engineDuring;
+        audio.SetLisaSpeaking(true);
+        quietUntil = Time.time + seconds;
+    }
+
+    void Update()
+    {
+        // After the yawn: the engine fades back up, the music and ambience come back.
+        if (normalEngine < 0f || Time.time < quietUntil || ExperienceAudio.Instance == null) return;
+        var audio = ExperienceAudio.Instance;
+        if (quietUntil > 0f) { audio.SetLisaSpeaking(false); quietUntil = 0f; }
+        audio.engine = Mathf.MoveTowards(audio.engine, normalEngine, normalEngine * (1f - engineDuring) / Mathf.Max(0.05f, fadeBack) * Time.deltaTime);
+        if (Mathf.Approximately(audio.engine, normalEngine)) normalEngine = -1f;
+    }
+
+    void OnDestroy()
+    {
+        // Never leave the engine quiet if this object goes away during the yawn.
+        if (normalEngine >= 0f && ExperienceAudio.Instance != null)
+        {
+            ExperienceAudio.Instance.engine = normalEngine;
+            if (quietUntil > 0f) ExperienceAudio.Instance.SetLisaSpeaking(false);
+        }
     }
 
     void OnDisable()
