@@ -48168,7 +48168,7 @@ MonoBehaviour:
   breathing: {fileID: 1912341109}
   layer: {fileID: 374443417}
   ship: {fileID: 371570809}
-  mouth: {x: 0.1, y: 2.13, z: 0}
+  mouth: {x: 0.08, y: 2.17, z: 0.13}
   fogFrom: 0.1
   fogFull: 0.85
   dryTime: 1.8
@@ -247089,7 +247089,7 @@ Transform:
   m_GameObject: {fileID: 1832632478}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.1, y: 0.11, z: 0}
+  m_LocalPosition: {x: 0.08, y: 0.15, z: 0.15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -259997,7 +259997,7 @@ Transform:
   m_GameObject: {fileID: 1928546334}
   serializedVersion: 2
   m_LocalRotation: {x: -0.00033330068, y: 0.001332419, z: 0.00000044409535, w: -0.9999991}
-  m_LocalPosition: {x: 0.099997915, y: 2.21, z: 0.00037707225}
+  m_LocalPosition: {x: 0.08, y: 2.25, z: 0.15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
