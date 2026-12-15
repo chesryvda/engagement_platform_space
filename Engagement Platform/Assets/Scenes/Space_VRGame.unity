@@ -45095,6 +45095,7 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 8163ff9b3933e411d8c633e304425259, type: 2}
   - {fileID: 2100000, guid: 337ac71a5950d419d86a0e9d8afa54c2, type: 2}
   - {fileID: 2100000, guid: 512485fdfde5a443cb8fa95a3d868996, type: 2}
+  - {fileID: 2100000, guid: 1947ca4d6f6e94371a904c9f1f63a355, type: 2}
   - {fileID: 2100000, guid: 7d17e4963531b4f2f8b0e4feaffbb519, type: 2}
   - {fileID: 2100000, guid: 7ecd000e0745943e081e5e199612ad45, type: 2}
   - {fileID: 2100000, guid: d9432763b161e4b4980cc49de23423f9, type: 2}
@@ -45134,6 +45135,7 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 066d675cf5ffe4f3893390ec7a08f533, type: 2}
   - {fileID: 2100000, guid: d386997d74c9440a3b72426b4417b2d0, type: 2}
   - {fileID: 2100000, guid: 6a5f1ad7ae66c4345b02f32fa745be9c, type: 2}
+  - {fileID: 2100000, guid: f49fe9d8224ef4d1fb34f81b505bce8b, type: 2}
   - {fileID: 2100000, guid: f309250cbb948429dbc4a0c2dd6b5929, type: 2}
   - {fileID: 2100000, guid: d1f1e6103287a45c291d0a2d5b7c8ce7, type: 2}
   - {fileID: 2100000, guid: 1e97294956205495886a780770faa056, type: 2}
@@ -165845,6 +165847,96 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 28631cf6b6cc649f3be6c50d5e87b077, type: 3}
   m_PrefabInstance: {fileID: 1214844159}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1215193354
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1215193355}
+  - component: {fileID: 1215193357}
+  - component: {fileID: 1215193356}
+  m_Layer: 0
+  m_Name: HeadlightHousing
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1215193355
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215193354}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1845882779}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1215193356
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215193354}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 1947ca4d6f6e94371a904c9f1f63a355, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1215193357
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215193354}
+  m_Mesh: {fileID: 4300000, guid: 55e822db3260d4bc1a64af0111cd9622, type: 2}
 --- !u!1001 &1215485077
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -299740,6 +299832,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 291740415008035406, guid: 2f9c6f537bd8640b893ea7d415ad4c32, type: 3}
       insertIndex: -1
       addedObject: {fileID: 636444843}
+    - targetCorrespondingSourceObject: {fileID: 291740415008035406, guid: 2f9c6f537bd8640b893ea7d415ad4c32, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1215193355}
     - targetCorrespondingSourceObject: {fileID: 6004792902551358017, guid: 2f9c6f537bd8640b893ea7d415ad4c32, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1186275670}
