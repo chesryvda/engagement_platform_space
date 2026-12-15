@@ -1,6 +1,7 @@
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
+using UnityEngine.Events;
 
 /// <summary>
 /// Makes the astronaut in the Tesla wave at the ship and look at it during the Tesla stop.
@@ -28,6 +29,10 @@ public class AstronautWave : MonoBehaviour
     [Header("Feel")]
     [Tooltip("How long the head takes to turn toward the ship or back, in seconds.")]
     [Min(0.1f)] public float lookFadeTime = 1.2f;
+
+    [Header("Events")]
+    [Tooltip("Called once, when the astronaut starts waving (e.g. to fade in the asteroids ahead).")]
+    public UnityEvent onWaveStart;
 
     [Header("Live (read only)")]
     [SerializeField] private bool active;
@@ -76,8 +81,10 @@ public class AstronautWave : MonoBehaviour
     /// <summary>Start waving and looking at the ship.</summary>
     public void Begin()
     {
+        bool first = !active && !done;
         active = true;
         if (animator != null) animator.SetBool(WaveParam, true);
+        if (first) onWaveStart?.Invoke();
     }
 
     /// <summary>Lower the arm and look forward again.</summary>

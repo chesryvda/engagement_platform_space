@@ -299858,6 +299858,21 @@ MonoBehaviour:
   focusStops: {fileID: 1254539348}
   stopName: Tesla
   lookFadeTime: 1.2
+  onWaveStart:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1786434763}
+        m_TargetAssemblyTypeName: DebrisFadeIn, Assembly-CSharp
+        m_MethodName: StartFade
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   active: 0
   done: 0
 --- !u!114 &3887793526973230426
