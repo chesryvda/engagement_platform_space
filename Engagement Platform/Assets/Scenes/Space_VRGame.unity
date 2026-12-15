@@ -124772,14 +124772,23 @@ MonoBehaviour:
   stopFadeTime: 1.5
   returnFadeTime: 0.5
   slowSpeed: 16
-  fastSpeed: 32
+  fastSpeed: 60
   smoothing: 6
   maxStretch: 0.1
   fastDensityMultiplier: 1.5
   slowBrightness: 0.9
   fastBrightness: 1
+  referenceAcceleration: 0
+  accelStretchBoost: 0.8
+  accelDensityBoost: 0.4
+  accelGlow: 0.35
+  decelStretchCut: 0.5
+  decelDim: 0.35
+  accelAttack: 0.25
+  accelRelease: 0.6
   intensity: 0
   visible: 1
+  accel: 0
 --- !u!1 &909609891
 GameObject:
   m_ObjectHideFlags: 0
