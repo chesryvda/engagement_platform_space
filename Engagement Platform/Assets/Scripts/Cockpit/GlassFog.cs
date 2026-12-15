@@ -21,7 +21,7 @@ public class GlassFog : MonoBehaviour
     [Tooltip("The ship: the fog pattern is fixed to it.")]
     public Transform ship;
     [Tooltip("Where the breath comes from (ship's own space).")]
-    public Vector3 mouth = new Vector3(0.1f, 2.13f, 0f);
+    public Vector3 mouth = new Vector3(0.08f, 2.13f, 0.18f);
     [Tooltip("When the fog starts to stay on the glass and when the windows are completely fogged up (0 = the alarm starts, 1 = the eyes have blinked twice).")]
     [Range(0f, 1f)] public float fogFrom = 0.1f, fogFull = 0.85f;
     [Tooltip("Seconds a fresh patch of breath needs to dry up again.")]
