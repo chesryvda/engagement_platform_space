@@ -2,7 +2,7 @@
 
 Alle geluiden in deze map zijn zelf gegenereerd met audiosynthese (geen opnames van derden). Ze zijn dus **volledig rechtenvrij** en mogen gebruikt worden in de publieke installatie bij Technopolis.
 
-**Uitzondering:** `Scene3_SpaceDebris/A_S3TeddyWindowThump.wav` is een opname van derden (zie *Externe geluiden* onderaan). Die valt onder een licentie met naamsvermelding en **geen commercieel gebruik**.
+**Uitzondering:** `Scene3_SpaceDebris/A_S3TeddyWindowThump_Loud.wav` is een opname van derden (zie *Externe geluiden* onderaan). Die valt onder een licentie met naamsvermelding en **geen commercieel gebruik**.
 
 Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 
@@ -86,7 +86,6 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 
 | Bestand | Duur | Kanalen | Loop | Gebruik |
 |---|---|---|---|---|
-| `A_S2SatelliteBeepLoop.wav` | 4.0s | mono | ja | Het klassieke 'bliep... bliep' (knipoog naar Spoetnik). Niet meer gebruikt: klonk te veel als een hartmonitor. |
 | `A_S2SatelliteBeepLoop_V2.wav` | 4.0s | mono | ja | **V2.** Het oude bliep-geluid met één aanpassing: de 2de en 4de biep liggen een kwart lager ('bliep-bloep', zoals Spoetnik), zodat het niet meer als een hartmonitor klinkt. Timing en klank verder gelijk. Speelt in de game: 3D op de ISS (RouteAudio). Loop. |
 | `A_S2SatelliteHumLoop.wav` | 5.0s | mono | ja | Elektrisch gezoem van de satelliet als je dichtbij bent. Mono, 3D. Loop. |
 | `A_S2DataCrackleLoop.wav` | 6.0s | mono | ja | Digitaal datageknetter van de satelliet. Mono, 3D. Loop. |
@@ -96,7 +95,6 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 
 | Bestand | Duur | Kanalen | Loop | Gebruik |
 |---|---|---|---|---|
-| `A_S3WarningAlarm.wav` | 3.6s | stereo |  | Waarschuwing bij het binnenvliegen van de afvalwolk. Niet meer gebruikt: bewust weggehaald bij het binnenvliegen van het ruimteafval. |
 | `A_S3DebrisTick01.wav` | 1.2s | mono |  | Schroefje/klein stukje afval tikt tegen de romp. Randomiseer variant, pitch (0.9-1.1) en volume. |
 | `A_S3DebrisTick02.wav` | 1.2s | mono |  | Schroefje/klein stukje afval tikt tegen de romp. Randomiseer variant, pitch (0.9-1.1) en volume. |
 | `A_S3DebrisTick03.wav` | 1.2s | mono |  | Schroefje/klein stukje afval tikt tegen de romp. Randomiseer variant, pitch (0.9-1.1) en volume. |
@@ -109,7 +107,6 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 | `A_S3DebrisWhoosh02.wav` | 0.9s | mono |  | Brokstuk zweeft vlak langs je hoofd. Mono, 3D op het brokstuk. |
 | `A_S3DebrisWhoosh03.wav` | 1.2s | mono |  | Brokstuk zweeft vlak langs je hoofd. Mono, 3D op het brokstuk. |
 | `A_S3PanelCreakLoop.wav` | 6.0s | mono | ja | Metalen kraakgeluid van een rondtollend paneel. Mono, 3D. Loop. |
-| `A_S3TeddyWindowThump.wav` | 0.5s | stereo (in Unity mono) |  | Doffe bons van de teddybeer tegen de cockpitruit (origineel). **Extern, CC BY-NC 4.0**, zie *Externe geluiden*. |
 | `A_S3TeddyWindowThump_Loud.wav` | 0.5s | stereo (in Unity mono) |  | Luidere versie van de bons, deze speelt in de game: 3D op de ruit (TeddyWindshieldBump). **Extern, CC BY-NC 4.0**, zie *Externe geluiden*. |
 | `A_S3MusicTenseLoop.wav` | 16.0s | stereo | ja | Gespannen muziek met pulserende bas en tikkend ritme (120 BPM). Loop (16s). |
 
@@ -144,12 +141,7 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 
 | Bestand | Duur | Kanalen | Loop | Gebruik |
 |---|---|---|---|---|
-| `A_S6Riser.wav` | 8.0s | stereo |  | Stijgende 'riser' terwijl het schip versnelt naar de maan (8s, eindigt abrupt op de piek: start A_S6MoonBoom op het einde). Niet meer gebruikt (zelfde reden als het sonic logo). |
 | `A_S6SpeedometerAccel.wav` | 6.7s | mono |  | Snelheidsmeter-tikjes die steeds sneller gaan (6s). |
-| `A_S6MoonBoom.wav` | 10.2s | stereo |  | Diepe, warme 'boem' + akkoord wanneer de maan het beeld vult. Niet meer gebruikt (zelfde reden als het sonic logo). |
-| `A_S6WhiteoutShimmer.wav` | 7.0s | stereo |  | Heldere, luchtige shimmer die met de fade naar wit oplost. Niet meer gebruikt (zelfde reden als het sonic logo). |
-| `A_S6SonicLogo.wav` | 5.0s | stereo |  | Rustig 'sonic logo' bij het verschijnen van het Technopolis-logo. Niet meer gebruikt: het einde is nu flauwvallen door te veel CO₂. |
-| `A_S6MusicFinale.wav` | 21.5s | stereo |  | Episch einde: muziek bouwt op en lost op in een groot C-akkoord (~21s, geen loop). Starten rond 1:43. Niet meer gebruikt (zelfde reden). |
 | `A_S6Co2AlarmLoop.wav` | 1.0s | mono | ja | Alarm bij te weinig O₂ en te veel CO₂, vlak na de inslag van het eerste steentje op de ruit: dubbele piep, precies 1 s lang zodat hij gelijk loopt met het pinken van de CO₂-meter. Wordt doffer en zachter terwijl de ogen dichtvallen (Co2Alarm). |
 | `A_S6HeavyBreathLoop.wav` | 6.4s | mono | ja | Zware ademhaling van de astronaut in de helm, vanaf de inslag van het eerste steentje op de ruit. Eerst zacht en steeds iets sneller, daarna luider en trager (happen naar adem), tot de ogen dicht zijn (Co2Alarm). |
 | `A_S6HeartbeatLoop.wav` | 0.8s | mono | ja | Bonkende hartslag (één slag, 80 per minuut), vanaf het versnellen in de asteroïden. Gaat eerst sneller en dan trager bij het flauwvallen (Co2Alarm). |
@@ -167,8 +159,7 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 
 | Bestand | Origineel | Maker | Licentie | Bron |
 |---|---|---|---|---|
-| `Scene3_SpaceDebris/A_S3TeddyWindowThump.wav` | `window_thump.wav` (Freesound #46136) | BristolStories | Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0) | https://freesound.org/people/bristolstories/sounds/46136/ |
-| `Scene3_SpaceDebris/A_S3TeddyWindowThump_Loud.wav` | bewerkte versie van `window_thump.wav` (luider: compressie en zachte saturatie, ca. +9 dB gemiddeld) | BristolStories (bewerkt) | CC BY-NC 4.0 | idem |
+| `Scene3_SpaceDebris/A_S3TeddyWindowThump_Loud.wav` | bewerkte versie van `window_thump.wav` (Freesound #46136; luider: compressie en zachte saturatie, ca. +9 dB gemiddeld) | BristolStories (bewerkt) | Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0) | https://freesound.org/people/bristolstories/sounds/46136/ |
 | `Scene5_Asteroids/A_S5AsteroidCollision.wav` | eerste inslag (0:00–0:03) uit `asteroids-hitting-ship` (Pixabay #63554, geüpload door freesound_community), mono, uitgefade | freesound_community (bewerkt) | Pixabay Content License (controleer op de Pixabay-pagina) | https://pixabay.com/ (zoek "asteroids hitting ship") |
 | `Scene5_Asteroids/A_S5GlassCrack.wav` | mix van `bfh1_hit_02.ogg` (lage bons) en `bfh1_glass_hit_01.ogg` (zacht, glas) uit het pakket "75 CC0 breaking / falling / hit sfx", plus een klein zelfgemaakt kraakje, zachte laagdoorlaat | rubberduck (bewerkt) | CC0 (publiek domein) | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | `Scene1_AboveEarth/A_S1AstronautYawn.wav` | `Yawn.wav` ("A simple yawn.", OpenGameArt), mono, stilte vooraan weggeknipt, luider gemaakt (zachte compressie/saturatie, ca. +8 dB gemiddeld, piek −1 dB), zacht uitgefade; daarna een kort, zachter tweede stukje ('ahhh') uit het midden van dezelfde opname | spookymodem (bewerkt) | Creative Commons Attribution 3.0 (CC-BY 3.0) | https://opengameart.org/node/29193 |
@@ -178,4 +169,4 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 - `A_S5AsteroidCollision.wav` komt van Pixabay (freesound_community). De Pixabay-licentie laat gebruik in projecten toe zonder naamsvermelding; controleer de voorwaarden op de pagina van het geluid.
 - **Naamsvermelding verplicht** voor de teddybeer-bons, bv. in de credits: "window_thump.wav by BristolStories – https://freesound.org/s/46136/ – License: Attribution NonCommercial 4.0".
 - **Geen commercieel gebruik.** Ga na of de installatie bij Technopolis als commercieel geldt (bv. betalende toegang). Zo ja: vervang dit geluid door een CC0-geluid of vraag de maker om toestemming.
-- `A_S3TeddyWindowThump.wav` is ongewijzigd overgenomen. In de game wordt `A_S3TeddyWindowThump_Loud.wav` gebruikt: dezelfde opname, luider gemaakt zodat hij boven het alarm en de muziek uitkomt. Bij bewerkingen vraagt CC BY-NC om te vermelden dat het origineel is aangepast. Unity zet beide bij import om naar mono voor 3D-geluid.
+- In de game wordt `A_S3TeddyWindowThump_Loud.wav` gebruikt: het origineel van BristolStories, luider gemaakt zodat hij boven de muziek uitkomt. Bij bewerkingen vraagt CC BY-NC om te vermelden dat het origineel is aangepast. Unity zet hem bij import om naar mono voor 3D-geluid. Het onbewerkte origineel staat niet meer in het project (zie de bron hierboven of de git-geschiedenis).
