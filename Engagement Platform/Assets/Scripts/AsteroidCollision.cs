@@ -73,6 +73,11 @@ public class AsteroidCollision : MonoBehaviour
     public int chunkCount = 16;
     [Tooltip("How many of the chunks fly at the windscreen and bounce off it.")]
     public int chunksAtGlass = 3;
+    [Tooltip("How many more of the chunks fly past the windscreen and hit the hull out of sight (where the oxygen tank is), with no further effect.")]
+    public int chunksAtHull = 1;
+    [Tooltip("Where those hit the hull, and the outward direction of the hull there (ship's own space). Default: the front right of the pod, just below the windscreen, hidden behind the dashboard.")]
+    public Vector3 hullTarget = new Vector3(0.68f, 1.75f, 1.488f);
+    public Vector3 hullNormal = new Vector3(0.82f, 0.41f, 0.41f);
     [Tooltip("Smallest distance (metres) between two cracks on the windscreen, so no two stones hit the same spot.")]
     public float crackSpacing = 0.16f;
     public Vector2 chunkSize = new Vector2(0.2f, 0.9f);
@@ -104,6 +109,8 @@ public class AsteroidCollision : MonoBehaviour
     public Material crackMaterial;
     [Tooltip("Width of a crack (metres), random between the two.")]
     public Vector2 crackSize = new Vector2(0.17f, 0.27f);
+    [Tooltip("From this viewing angle on the glass (degrees from straight on), a crack goes where you see the stone land instead of where it touches: at a grazing angle those are a few centimetres apart.")]
+    [Range(30f, 89f)] public float seenFrom = 55f;
 
     [Header("Sound")]
     [Tooltip("The two rocks hitting each other (played at the bump point).")]
@@ -150,6 +157,7 @@ public class AsteroidCollision : MonoBehaviour
         public Vector3 velocity, spinAxis;
         public float spinSpeed, radius, age;
         public bool atGlass;
+        public bool atHull;
         public Vector3 localPos, localVel; // while flying at the windscreen: position and speed in the ship's own space
     }
 
@@ -273,7 +281,7 @@ public class AsteroidCollision : MonoBehaviour
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = rockMaterial;
-            Vector2 range = i < chunksAtGlass ? glassChunkSize : chunkSize;
+            Vector2 range = i < chunksAtGlass + chunksAtHull ? glassChunkSize : chunkSize;
             float size = Mathf.Lerp(range.x, range.y, (float)random.NextDouble());
             float meshSize = Mathf.Max(0.001f, mesh.bounds.size.magnitude / 1.732f);
             go.transform.localScale = Vector3.one * (size / meshSize);
@@ -578,6 +586,7 @@ public class AsteroidCollision : MonoBehaviour
         {
             var c = chunks[i];
             c.atGlass = i < chunksAtGlass;
+            c.atHull = !c.atGlass && i < chunksAtGlass + chunksAtHull;
             float speed = Mathf.Lerp(chunkSpeed.x, chunkSpeed.y, (float)random.NextDouble());
             Vector3 start = bumpPoint + up * Mathf.Lerp(-0.4f, 0.4f, (float)random.NextDouble());
             Vector3 dir;
@@ -588,6 +597,14 @@ public class AsteroidCollision : MonoBehaviour
                 c.localPos = ship.InverseTransformPoint(start);
                 float closing = speed + Mathf.Max(0f, Vector3.Dot(shipVelocity, ship.forward));
                 c.localVel = (aimPoint + aimNormal * c.radius - c.localPos).normalized * closing;
+                dir = ship.TransformDirection(c.localVel).normalized;
+            }
+            else if (c.atHull)
+            {
+                // Flies past the windscreen at the hull, in a straight line as the player sees it, like the ones above.
+                c.localPos = ship.InverseTransformPoint(start);
+                float closing = speed + Mathf.Max(0f, Vector3.Dot(shipVelocity, ship.forward));
+                c.localVel = (hullTarget + hullNormal.normalized * c.radius - c.localPos).normalized * closing;
                 dir = ship.TransformDirection(c.localVel).normalized;
             }
             else
@@ -709,13 +726,13 @@ public class AsteroidCollision : MonoBehaviour
             if (!c.t.gameObject.activeSelf) continue;
             c.age += dt;
             Vector3 before;
-            if (c.atGlass)
+            if (c.atGlass || c.atHull)
             {
                 before = c.localPos;
                 c.localPos += c.localVel * dt;
                 c.t.position = ship.TransformPoint(c.localPos);
                 c.velocity = shipVelocity + ship.TransformDirection(c.localVel);
-                if (c.localPos.z < -2f) c.atGlass = false; // missed the glass: fly on normally
+                if (c.localPos.z < -2f) c.atGlass = c.atHull = false; // missed: fly on normally
             }
             else
             {
@@ -723,6 +740,22 @@ public class AsteroidCollision : MonoBehaviour
                 c.t.position += c.velocity * dt;
             }
             c.t.rotation = Quaternion.AngleAxis(c.spinSpeed * dt, c.spinAxis) * c.t.rotation;
+
+            // A stone that reaches the hull just bounces off: nothing to see, it hit somewhere out of sight.
+            if (c.atHull)
+            {
+                Vector3 hn = hullNormal.normalized;
+                if (Vector3.Dot(c.localPos - hullTarget, hn) <= c.radius)
+                {
+                    Vector3 n = ship.TransformDirection(hn);
+                    Vector3 rel = ship.TransformDirection(c.localVel);
+                    float into = Vector3.Dot(rel, n);
+                    if (into < 0f) rel -= (1f + glassBounce) * into * n;
+                    c.velocity = shipVelocity + rel;
+                    c.spinSpeed *= 1.5f;
+                    c.atHull = false;
+                }
+            }
 
             // A stone that reaches the windscreen cracks it and bounces off.
             if (c.atGlass && HitGlass(before, c.localPos, c.radius, out Vector3 hit, out Vector3 nLocal))
@@ -736,6 +769,10 @@ public class AsteroidCollision : MonoBehaviour
                 c.t.position = ship.TransformPoint(hit + nLocal * (c.radius + 0.01f));
                 c.atGlass = false; // one crack per stone
                 glassHits++;
+                // The middle of the rock as you see it (its mesh is not always centred on its pivot).
+                var look = c.t.GetComponent<Renderer>();
+                Vector3 seenOffset = look != null ? ship.InverseTransformVector(look.bounds.center - c.t.position) : Vector3.zero;
+                SeenSpot(ref hit, ref nLocal, c.radius, seenOffset);
                 Crack(hit, nLocal, Mathf.Abs(into));
             }
 
@@ -763,6 +800,45 @@ public class AsteroidCollision : MonoBehaviour
             if (t < best) { best = t; hit = p; normal = n; found = true; }
         }
         return found;
+    }
+
+    // Where you see the stone hit the glass. Looking at the glass at a grazing angle, the stone touches it a few
+    // centimetres below where it seems to land (its middle sits above the glass), so the crack would show up under the
+    // stone. Then the crack goes where your line of sight to the stone meets the glass. Seen more from the front
+    // (below "seenFrom" degrees) nothing changes.
+    private void SeenSpot(ref Vector3 hit, ref Vector3 normal, float radius, Vector3 seenOffset)
+    {
+        Camera cam = Camera.main;
+        if (cam == null || glassTriangles == null) return;
+        Vector3 eye = ship.InverseTransformPoint(cam.transform.position);
+        Vector3 centre = hit + normal * (radius + 0.01f) + seenOffset; // where the rock is drawn after the hit
+        Vector3 dir = centre - eye;
+        float far = dir.magnitude;
+        dir /= far;
+        // Angle between your line of sight and the glass's normal: 0 = looking straight at the glass.
+        float weight = Mathf.InverseLerp(seenFrom, seenFrom + 10f, Vector3.Angle(dir, normal));
+        if (weight <= 0f) return;
+        // The outer surface on the line of sight: the last glass before the stone.
+        float best = -1f; Vector3 bestNormal = normal;
+        for (int i = 0; i + 2 < glassTriangles.Length; i += 3)
+        {
+            Vector3 a = glassTriangles[i], e1 = glassTriangles[i + 1] - a, e2 = glassTriangles[i + 2] - a;
+            Vector3 h = Vector3.Cross(dir, e2);
+            float det = Vector3.Dot(e1, h);
+            if (Mathf.Abs(det) < 1e-9f) continue;
+            Vector3 sv = eye - a;
+            float u = Vector3.Dot(sv, h) / det;
+            if (u < 0f || u > 1f) continue;
+            Vector3 q = Vector3.Cross(sv, e1);
+            float v = Vector3.Dot(dir, q) / det;
+            if (v < 0f || u + v > 1f) continue;
+            float t = Vector3.Dot(e2, q) / det;
+            if (t > 0f && t < far && t > best) { best = t; bestNormal = Vector3.Cross(e1, e2).normalized; }
+        }
+        if (best < 0f) return;
+        if (Vector3.Dot(bestNormal, normal) < 0f) bestNormal = -bestNormal;
+        hit = Vector3.Lerp(hit, eye + dir * best, weight);
+        normal = Vector3.Slerp(normal, bestNormal, weight).normalized;
     }
 
     private static bool InTriangle(Vector3 p, Vector3 a, Vector3 b, Vector3 c, Vector3 n)
