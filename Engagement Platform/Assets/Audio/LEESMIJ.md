@@ -53,11 +53,7 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 
 | Bestand | Duur | Kanalen | Loop | Gebruik |
 |---|---|---|---|---|
-| `A_UIDashboardBoot.wav` | 5.0s | stereo |  | Opstartsequentie van het dashboard (scene 1). |
 | `A_UILisaWavesAppear.wav` | 2.4s | stereo |  | Digitale 'bloei' wanneer Lisa's audiogolven verschijnen. |
-| `A_UIZoneEnter.wav` | 2.5s | stereo |  | Interactiezone start: snelheid wordt overgenomen. |
-| `A_UIZoneExit.wav` | 2.5s | stereo |  | Controle terug naar de bezoeker: jij mag weer trappen. |
-| `A_UISpeedTick.wav` | 0.0s | mono |  | Tik bij oplopende snelheidsmeter. |
 | `A_UIRadarPing.wav` | 3.8s | stereo |  | Radarping: object gedetecteerd (satelliet, Tesla, asteroiden). |
 | `A_LisaRadioOn.wav` | 0.2s | mono |  | Klikje + ruis voor Lisa begint te praten. |
 | `A_LisaRadioOff.wav` | 0.3s | mono |  | Afsluitklik na Lisa's zin. |
@@ -74,7 +70,6 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 
 | Bestand | Duur | Kanalen | Loop | Gebruik |
 |---|---|---|---|---|
-| `A_S1WakeupChime.wav` | 4.5s | stereo |  | Zacht wekgeluid: Lisa maakt de bezoeker wakker. |
 | `A_S1SystemWake.wav` | 3.5s | stereo |  | Het schip 'ontwaakt': systemen schakelen aan, lucht begint te stromen. |
 | `A_S1MusicCalmLoop.wav` | 32.0s | stereo | ja | Rustige, warme ambient muziek boven de aarde. Loop (32s). |
 | `A_S1MissionControlRadioLoop.wav` | 12.0s | stereo | ja | Zwak, onverstaanbaar radioverkeer/ruis 'van de aarde'. Heel stil onder de mix leggen. Loop. |
@@ -116,8 +111,6 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 |---|---|---|---|---|
 | `A_S4RadioTuneIn.wav` | 3.0s | mono |  | Radio wordt 'afgestemd' bij het naderen van de Tesla; gaat over in A_S4CarRadioMusicLoop. |
 | `A_S4CarRadioMusicLoop.wav` | 16.0s | mono | ja | Eigen retro-synthwave nummer door een autoradio-filter, alsof het uit de Tesla komt. Mono: op de Tesla zetten (3D). Rechtenvrij. Loop (16s). |
-| `A_S4RetroMusicCleanLoop.wav` | 16.0s | stereo | ja | Hetzelfde nummer zonder radiofilter (als je het als gewone soundtrack wil gebruiken). Loop. |
-| `A_S4RotationWhooshLoop.wav` | 8.0s | mono | ja | Trage zwiep die bij het ronddraaien van de auto hoort. Mono, 3D. Loop. |
 | `A_S4HornRadio.wav` | 1.3s | mono |  | Komische, gedempte claxon ('toet-toeet') als knipoog. |
 
 ### Scene5_Asteroids
@@ -131,7 +124,6 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 | `A_S5AsteroidFlybySmall03.wav` | 1.0s | mono |  | Kleine asteroide vliegt snel voorbij: hoger en sneller. Mono, 3D. |
 | `A_S5HullGroan01.wav` | 4.2s | mono |  | Romp kreunt onder de spanning. |
 | `A_S5HullGroan02.wav` | 4.2s | mono |  | Romp kreunt onder de spanning. |
-| `A_S5RadarPingFastLoop.wav` | 2.0s | stereo | ja | Snelle radarpings = gevaar. Loop (pitch iets omhoog voor nog meer spanning). |
 | `A_S5RockScrape.wav` | 2.6s | mono |  | Klein steentje schraapt langs het schip ('crunch'). |
 | `A_S5AsteroidCollision.wav` | 2.7s | mono |  | Twee asteroïden botsen. Speelt in de game: 3D op het botspunt (AsteroidCollision). **Extern (Pixabay)**, zie *Externe geluiden*. |
 | `A_S5GlassCrack.wav` | 0.9s | mono |  | Doffe, vrij lage 'boenk' van een steen tegen de cockpitruit met een klein kraakje (de ruit breekt niet). Speelt in de game: 3D op de plek van de barst (AsteroidCollision). Gemaakt uit twee CC0-opnames plus een klein kraakje, zie *Externe geluiden*. |
@@ -141,7 +133,6 @@ Formaat: WAV, 48 kHz, 16-bit PCM. Unity importeert ze automatisch.
 
 | Bestand | Duur | Kanalen | Loop | Gebruik |
 |---|---|---|---|---|
-| `A_S6SpeedometerAccel.wav` | 6.7s | mono |  | Snelheidsmeter-tikjes die steeds sneller gaan (6s). |
 | `A_S6Co2AlarmLoop.wav` | 1.0s | mono | ja | Alarm bij te weinig O₂ en te veel CO₂, vlak na de inslag van het eerste steentje op de ruit: dubbele piep, precies 1 s lang zodat hij gelijk loopt met het pinken van de CO₂-meter. Wordt doffer en zachter terwijl de ogen dichtvallen (Co2Alarm). |
 | `A_S6HeavyBreathLoop.wav` | 6.4s | mono | ja | Zware ademhaling van de astronaut in de helm, vanaf de inslag van het eerste steentje op de ruit. Eerst zacht en steeds iets sneller, daarna luider en trager (happen naar adem), tot de ogen dicht zijn (Co2Alarm). |
 | `A_S6HeartbeatLoop.wav` | 0.8s | mono | ja | Bonkende hartslag (één slag, 80 per minuut), vanaf het versnellen in de asteroïden. Gaat eerst sneller en dan trager bij het flauwvallen (Co2Alarm). |
