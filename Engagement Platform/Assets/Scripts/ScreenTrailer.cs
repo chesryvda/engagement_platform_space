@@ -18,7 +18,7 @@ using UnityEngine.InputSystem;
 ///   bv. om te checken of alles goed gaat. Na de rit springt het scherm vanzelf terug naar de trailer.
 /// - Het beeld is een Screen Space Overlay-canvas: dat verschijnt alleen op het pc-scherm, nooit in de headset.
 ///   Panelen die met OnGUI tekenen (bedieningspaneel 1/F1, fps 2/F2) blijven erboven zichtbaar.
-/// - Geluid (Windows): de muziek gaat via NAudio (ScreenAudioOut) rechtstreeks naar de geluidsuitgang van het
+/// - Geluid (Windows): de muziek gaat via winmm (ScreenAudioOut) rechtstreeks naar de geluidsuitgang van het
 ///   scherm, niet via Unity. Zo blijft het spelgeluid in de headset en hoort het kind de trailermuziek nooit.
 ///   Wordt die uitgang niet gevonden, dan blijft de trailer stil. Op de Mac (ontwikkelen) speelt Unity ze zelf af.
 /// - De video staat in StreamingAssets. Leest RouteMover alleen, verandert niets aan de rit.
@@ -137,7 +137,7 @@ public class ScreenTrailer : MonoBehaviour
     private void SetupAudio()
     {
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
-        // Windows: de samples zelf ophalen en via NAudio naar het scherm sturen.
+        // Windows: de samples zelf ophalen en via winmm naar het scherm sturen.
         try
         {
             screenAudio = ScreenAudioOut.Find(screenAudioDevice, out string all);
