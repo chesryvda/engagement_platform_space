@@ -104,6 +104,8 @@ public class AsteroidCollision : MonoBehaviour
     public Material crackMaterial;
     [Tooltip("Width of a crack (metres), random between the two.")]
     public Vector2 crackSize = new Vector2(0.17f, 0.27f);
+    [Tooltip("From this viewing angle on the glass (degrees from straight on), a crack goes where you see the stone land instead of where it touches: at a grazing angle those are a few centimetres apart.")]
+    [Range(30f, 89f)] public float seenFrom = 55f;
 
     [Header("Sound")]
     [Tooltip("The two rocks hitting each other (played at the bump point).")]
@@ -736,6 +738,10 @@ public class AsteroidCollision : MonoBehaviour
                 c.t.position = ship.TransformPoint(hit + nLocal * (c.radius + 0.01f));
                 c.atGlass = false; // one crack per stone
                 glassHits++;
+                // The middle of the rock as you see it (its mesh is not always centred on its pivot).
+                var look = c.t.GetComponent<Renderer>();
+                Vector3 seenOffset = look != null ? ship.InverseTransformVector(look.bounds.center - c.t.position) : Vector3.zero;
+                SeenSpot(ref hit, ref nLocal, c.radius, seenOffset);
                 Crack(hit, nLocal, Mathf.Abs(into));
             }
 
@@ -763,6 +769,45 @@ public class AsteroidCollision : MonoBehaviour
             if (t < best) { best = t; hit = p; normal = n; found = true; }
         }
         return found;
+    }
+
+    // Where you see the stone hit the glass. Looking at the glass at a grazing angle, the stone touches it a few
+    // centimetres below where it seems to land (its middle sits above the glass), so the crack would show up under the
+    // stone. Then the crack goes where your line of sight to the stone meets the glass. Seen more from the front
+    // (below "seenFrom" degrees) nothing changes.
+    private void SeenSpot(ref Vector3 hit, ref Vector3 normal, float radius, Vector3 seenOffset)
+    {
+        Camera cam = Camera.main;
+        if (cam == null || glassTriangles == null) return;
+        Vector3 eye = ship.InverseTransformPoint(cam.transform.position);
+        Vector3 centre = hit + normal * (radius + 0.01f) + seenOffset; // where the rock is drawn after the hit
+        Vector3 dir = centre - eye;
+        float far = dir.magnitude;
+        dir /= far;
+        // Angle between your line of sight and the glass's normal: 0 = looking straight at the glass.
+        float weight = Mathf.InverseLerp(seenFrom, seenFrom + 10f, Vector3.Angle(dir, normal));
+        if (weight <= 0f) return;
+        // The outer surface on the line of sight: the last glass before the stone.
+        float best = -1f; Vector3 bestNormal = normal;
+        for (int i = 0; i + 2 < glassTriangles.Length; i += 3)
+        {
+            Vector3 a = glassTriangles[i], e1 = glassTriangles[i + 1] - a, e2 = glassTriangles[i + 2] - a;
+            Vector3 h = Vector3.Cross(dir, e2);
+            float det = Vector3.Dot(e1, h);
+            if (Mathf.Abs(det) < 1e-9f) continue;
+            Vector3 sv = eye - a;
+            float u = Vector3.Dot(sv, h) / det;
+            if (u < 0f || u > 1f) continue;
+            Vector3 q = Vector3.Cross(sv, e1);
+            float v = Vector3.Dot(dir, q) / det;
+            if (v < 0f || u + v > 1f) continue;
+            float t = Vector3.Dot(e2, q) / det;
+            if (t > 0f && t < far && t > best) { best = t; bestNormal = Vector3.Cross(e1, e2).normalized; }
+        }
+        if (best < 0f) return;
+        if (Vector3.Dot(bestNormal, normal) < 0f) bestNormal = -bestNormal;
+        hit = Vector3.Lerp(hit, eye + dir * best, weight);
+        normal = Vector3.Slerp(normal, bestNormal, weight).normalized;
     }
 
     private static bool InTriangle(Vector3 p, Vector3 a, Vector3 b, Vector3 c, Vector3 n)
