@@ -73,6 +73,11 @@ public class AsteroidCollision : MonoBehaviour
     public int chunkCount = 16;
     [Tooltip("How many of the chunks fly at the windscreen and bounce off it.")]
     public int chunksAtGlass = 3;
+    [Tooltip("How many more of the chunks fly past the windscreen and hit the hull out of sight (where the oxygen tank is), with no further effect.")]
+    public int chunksAtHull = 1;
+    [Tooltip("Where those hit the hull, and the outward direction of the hull there (ship's own space). Default: the front right of the pod, just below the windscreen, hidden behind the dashboard.")]
+    public Vector3 hullTarget = new Vector3(0.68f, 1.75f, 1.488f);
+    public Vector3 hullNormal = new Vector3(0.82f, 0.41f, 0.41f);
     [Tooltip("Smallest distance (metres) between two cracks on the windscreen, so no two stones hit the same spot.")]
     public float crackSpacing = 0.16f;
     public Vector2 chunkSize = new Vector2(0.2f, 0.9f);
@@ -152,6 +157,7 @@ public class AsteroidCollision : MonoBehaviour
         public Vector3 velocity, spinAxis;
         public float spinSpeed, radius, age;
         public bool atGlass;
+        public bool atHull;
         public Vector3 localPos, localVel; // while flying at the windscreen: position and speed in the ship's own space
     }
 
@@ -275,7 +281,7 @@ public class AsteroidCollision : MonoBehaviour
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = rockMaterial;
-            Vector2 range = i < chunksAtGlass ? glassChunkSize : chunkSize;
+            Vector2 range = i < chunksAtGlass + chunksAtHull ? glassChunkSize : chunkSize;
             float size = Mathf.Lerp(range.x, range.y, (float)random.NextDouble());
             float meshSize = Mathf.Max(0.001f, mesh.bounds.size.magnitude / 1.732f);
             go.transform.localScale = Vector3.one * (size / meshSize);
@@ -580,6 +586,7 @@ public class AsteroidCollision : MonoBehaviour
         {
             var c = chunks[i];
             c.atGlass = i < chunksAtGlass;
+            c.atHull = !c.atGlass && i < chunksAtGlass + chunksAtHull;
             float speed = Mathf.Lerp(chunkSpeed.x, chunkSpeed.y, (float)random.NextDouble());
             Vector3 start = bumpPoint + up * Mathf.Lerp(-0.4f, 0.4f, (float)random.NextDouble());
             Vector3 dir;
@@ -590,6 +597,14 @@ public class AsteroidCollision : MonoBehaviour
                 c.localPos = ship.InverseTransformPoint(start);
                 float closing = speed + Mathf.Max(0f, Vector3.Dot(shipVelocity, ship.forward));
                 c.localVel = (aimPoint + aimNormal * c.radius - c.localPos).normalized * closing;
+                dir = ship.TransformDirection(c.localVel).normalized;
+            }
+            else if (c.atHull)
+            {
+                // Flies past the windscreen at the hull, in a straight line as the player sees it, like the ones above.
+                c.localPos = ship.InverseTransformPoint(start);
+                float closing = speed + Mathf.Max(0f, Vector3.Dot(shipVelocity, ship.forward));
+                c.localVel = (hullTarget + hullNormal.normalized * c.radius - c.localPos).normalized * closing;
                 dir = ship.TransformDirection(c.localVel).normalized;
             }
             else
@@ -711,13 +726,13 @@ public class AsteroidCollision : MonoBehaviour
             if (!c.t.gameObject.activeSelf) continue;
             c.age += dt;
             Vector3 before;
-            if (c.atGlass)
+            if (c.atGlass || c.atHull)
             {
                 before = c.localPos;
                 c.localPos += c.localVel * dt;
                 c.t.position = ship.TransformPoint(c.localPos);
                 c.velocity = shipVelocity + ship.TransformDirection(c.localVel);
-                if (c.localPos.z < -2f) c.atGlass = false; // missed the glass: fly on normally
+                if (c.localPos.z < -2f) c.atGlass = c.atHull = false; // missed: fly on normally
             }
             else
             {
@@ -725,6 +740,22 @@ public class AsteroidCollision : MonoBehaviour
                 c.t.position += c.velocity * dt;
             }
             c.t.rotation = Quaternion.AngleAxis(c.spinSpeed * dt, c.spinAxis) * c.t.rotation;
+
+            // A stone that reaches the hull just bounces off: nothing to see, it hit somewhere out of sight.
+            if (c.atHull)
+            {
+                Vector3 hn = hullNormal.normalized;
+                if (Vector3.Dot(c.localPos - hullTarget, hn) <= c.radius)
+                {
+                    Vector3 n = ship.TransformDirection(hn);
+                    Vector3 rel = ship.TransformDirection(c.localVel);
+                    float into = Vector3.Dot(rel, n);
+                    if (into < 0f) rel -= (1f + glassBounce) * into * n;
+                    c.velocity = shipVelocity + rel;
+                    c.spinSpeed *= 1.5f;
+                    c.atHull = false;
+                }
+            }
 
             // A stone that reaches the windscreen cracks it and bounces off.
             if (c.atGlass && HitGlass(before, c.localPos, c.radius, out Vector3 hit, out Vector3 nLocal))

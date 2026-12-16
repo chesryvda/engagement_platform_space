@@ -270467,6 +270467,9 @@ MonoBehaviour:
   rockMaterial: {fileID: 2100000, guid: ba0a73efc8a2f4811b2d025a027981f2, type: 2}
   chunkCount: 16
   chunksAtGlass: 3
+  chunksAtHull: 1
+  hullTarget: {x: 0.68, y: 1.75, z: 1.488}
+  hullNormal: {x: 0.82, y: 0.41, z: 0.41}
   crackSpacing: 0.16
   chunkSize: {x: 0.2, y: 0.9}
   chunkSpeed: {x: 3, y: 8}
@@ -270484,6 +270487,7 @@ MonoBehaviour:
   aimWidth: 0.4
   crackMaterial: {fileID: 2100000, guid: cfa3295e953de44768a572c796e8c97e, type: 2}
   crackSize: {x: 0.17, y: 0.27}
+  seenFrom: 55
   bumpSound: {fileID: 8300000, guid: 2debdc382849d49ba9b05fa841186f12, type: 3}
   bumpVolume: 1
   crackSound: {fileID: 8300000, guid: f391d4ea9ff444fa3ae6da8d8a683385, type: 3}
